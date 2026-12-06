@@ -1,3 +1,10 @@
+# [contribkit-web-v2.1.1](https://github.com/fbuireu/contribKit/compare/web-v2.1.0...web-v2.1.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **contribkit-web:** update wrangler and refresh the lockfile past their security advisories ([#205](https://github.com/fbuireu/contribKit/issues/205)) ([de39698](https://github.com/fbuireu/contribKit/commit/de3969893b4daa4995e1688e48fdca2bfe0f47f9)), closes [#123](https://github.com/fbuireu/contribKit/issues/123)
+
 # [contribkit-web-v2.1.0](https://github.com/fbuireu/contribKit/compare/web-v2.0.9...web-v2.1.0) (2026-11-22)
 
 
