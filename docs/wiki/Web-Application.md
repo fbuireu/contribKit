@@ -20,26 +20,26 @@ single command: `verify-web` runs the checks of `pnpm verify` as three parallel 
 
 ## Routes
 
-| File | Route |
-|------|-------|
-| [`pages/index.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/index.astro) | Landing page: SSR initial render + client interactivity |
-| [`pages/api/contributions.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/api/contributions.ts) | `GET /api/contributions?user=&year=` |
-| [`pages/api/contact.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/api/contact.ts) | `POST /api/contact` |
-| [`pages/api/health.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/api/health.ts) | `GET /api/health` |
-| `pages/user/[username].svg.ts` | `GET /user/:username.svg` |
-| [`pages/404.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/404.astro), [`500.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/500.astro) | Error pages (shared `ErrorView`) |
-| [`pages/contact.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/contact.astro) | `/contact`: the contact form, indexable and in the sitemap |
-| [`pages/legal-notice.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/legal-notice.astro), [`privacy.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/privacy.astro), [`terms.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/terms.astro) | Static legal pages |
+| File                                                                                                                                                                                                                                                                                                       | Route                                                      |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| [`pages/index.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/index.astro)                                                                                                                                                                                                           | Landing page: SSR initial render + client interactivity    |
+| [`pages/api/contributions.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/api/contributions.ts)                                                                                                                                                                                         | `GET /api/contributions?user=&year=`                       |
+| [`pages/api/contact.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/api/contact.ts)                                                                                                                                                                                                     | `POST /api/contact`                                        |
+| [`pages/api/health.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/api/health.ts)                                                                                                                                                                                                       | `GET /api/health`                                          |
+| `pages/user/[username].svg.ts`                                                                                                                                                                                                                                                                             | `GET /user/:username.svg`                                  |
+| [`pages/404.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/404.astro), [`500.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/500.astro)                                                                                                                       | Error pages (shared `ErrorView`)                           |
+| [`pages/contact.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/contact.astro)                                                                                                                                                                                                       | `/contact`: the contact form, indexable and in the sitemap |
+| [`pages/legal-notice.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/legal-notice.astro), [`privacy.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/privacy.astro), [`terms.astro`](https://github.com/fbuireu/contribKit/blob/main/web/src/pages/terms.astro) | Static legal pages                                         |
 
 All dynamic routes set `prerender = false`. Pages are the composition root: they instantiate infrastructure and use cases **once at module scope**, validate input with Zod + domain value objects, call the use case, and map any `Failure` to an HTTP response via `statusFor`/`messageFor`. No business logic lives in pages. See **[API Reference](API-Reference)**.
 
 ### Input validation per route
 
-| Route | Validation |
-|-------|------------|
-| `/api/contributions` | Zod schema requires `user` (min 1), optional `year`; then `parseUsername` + `parseYear` |
-| `/user/:username.svg` | `parseUsername(params.username)`; `palette`/`shape` fall back to defaults, `background` is regex-checked (`transparent`, hex, or CSS color name) then defaulted |
-| `/api/contact` | Zod over the JSON **body** requires `email` and `message` and allows `name` and the `website` honeypot; then `parseContactMessage`, whose email rule is also the header-injection guard |
+| Route                 | Validation                                                                                                                                                                              |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/contributions`  | Zod schema requires `user` (min 1), optional `year`; then `parseUsername` + `parseYear`                                                                                                 |
+| `/user/:username.svg` | `parseUsername(params.username)`; `palette`/`shape` fall back to defaults, `background` is regex-checked (`transparent`, hex, or CSS color name) then defaulted                         |
+| `/api/contact`        | Zod over the JSON **body** requires `email` and `message` and allows `name` and the `website` honeypot; then `parseContactMessage`, whose email rule is also the header-injection guard |
 
 Unknown `palette`/`shape`/`background` values silently fall back to defaults via Zod `.catch()`, so the SVG never errors on bad options; only an invalid **username** produces a 4xx.
 
@@ -92,14 +92,14 @@ See **[CI/CD](CI-CD)** for the full pipeline.
 
 All BetterStack/GA vars are build-time (`import.meta.env`, Vite-inlined).
 
-| Variable | Type | Used by |
-|----------|------|---------|
-| `PUBLIC_GOOGLE_ANALYTICS_ID` | build-time | GA (browser) |
-| `PUBLIC_BETTER_STACK_TRACKING_TOKEN` | build-time | Better Stack browser tag (RUM), from the app's Frontend tab |
-| `API_RATE_LIMITER` | runtime binding | rate limiter for every `/api/` path but `/api/contact` |
-| `CONTACT_RATE_LIMITER` | runtime binding | rate limiter for `/api/contact` |
-| `MAINTAINER_EMAIL` | build-time | the verified mailbox a Contact Message is delivered to, a GitHub repository variable |
-| `CONTACT_EMAIL` | runtime binding | `send_email`, sending from `contact@contribkit.app`; see [ADR 0030](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md) |
+| Variable                             | Type            | Used by                                                                                                                                                                                             |
+| ------------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_GOOGLE_ANALYTICS_ID`         | build-time      | GA (browser)                                                                                                                                                                                        |
+| `PUBLIC_BETTER_STACK_TRACKING_TOKEN` | build-time      | Better Stack browser tag (RUM), from the app's Frontend tab                                                                                                                                         |
+| `API_RATE_LIMITER`                   | runtime binding | rate limiter for every `/api/` path but `/api/contact`                                                                                                                                              |
+| `CONTACT_RATE_LIMITER`               | runtime binding | rate limiter for `/api/contact`                                                                                                                                                                     |
+| `MAINTAINER_EMAIL`                   | build-time      | the verified mailbox a Contact Message is delivered to, a GitHub repository variable                                                                                                                |
+| `CONTACT_EMAIL`                      | runtime binding | `send_email`, sending from `contact@contribkit.app`; see [ADR 0030](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md) |
 
 Hit [`/api/health`](https://contribkit.app/api/health) to verify which vars/bindings the deployed worker has (presence only, never values).
 
@@ -116,18 +116,18 @@ Hit [`/api/health`](https://contribkit.app/api/health) to verify which vars/bind
 
 The browser records a Usage Event when a person reaches one point in the product. Each one is a name from a closed set plus properties drawn from closed sets of their own: a Palette key, a Cell Shape, an Export Format, a Year, an outcome. **No event carries the Username, a typed value or any free text.** The full list, and the one function that sends them, is `web/src/ui/components/core/telemetry/usage-event.ts`.
 
-| Event | Properties | Fires when |
-| --- | --- | --- |
-| `calendar_rendered` | `source`: `form` \| `suggestion` \| `year` \| `history` · `year`: number | A Contribution Calendar was fetched and drawn |
-| `calendar_render_failed` | `reason`: `invalid_username` \| `invalid_year` \| `not_found` \| `rate_limited` \| `upstream` \| `unreachable` \| `unknown` · `year`: number | The fetch answered a non-ok status or a body of the wrong shape, or never answered |
-| `palette_chosen` | `palette`: a Palette key | A Palette row was picked |
-| `cell_shape_chosen` | `cellShape`: a Cell Shape | A Cell Shape button was picked |
-| `export_format_chosen` | `format`: `png` \| `svg` \| `md` | An Export Format tab was picked |
-| `export_copied` | `format`: `svg` \| `md` · `outcome`: `copied` \| `failed` | The copy button settled |
-| `store_link_opened` | `store`: `play` · `placement`: `hero` \| `header` \| `footer` | A Google Play link was clicked |
-| `section_navigated` | `section`: `how` \| `custom` \| `export` \| `widget` | A header section link was clicked |
-| `theme_changed` | `theme`: `light` \| `dark` \| `system` | The colour-scheme toggle was clicked |
-| `contact_message_sent` | `outcome`: `sent` \| `rejected` \| `failed` | A Contact Message left the form: accepted, refused by the server, or never delivered |
+| Event                    | Properties                                                                                                                                   | Fires when                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `calendar_rendered`      | `source`: `form` \| `suggestion` \| `year` \| `history` · `year`: number                                                                     | A Contribution Calendar was fetched and drawn                                        |
+| `calendar_render_failed` | `reason`: `invalid_username` \| `invalid_year` \| `not_found` \| `rate_limited` \| `upstream` \| `unreachable` \| `unknown` · `year`: number | The fetch answered a non-ok status or a body of the wrong shape, or never answered   |
+| `palette_chosen`         | `palette`: a Palette key                                                                                                                     | A Palette row was picked                                                             |
+| `cell_shape_chosen`      | `cellShape`: a Cell Shape                                                                                                                    | A Cell Shape button was picked                                                       |
+| `export_format_chosen`   | `format`: `png` \| `svg` \| `md`                                                                                                             | An Export Format tab was picked                                                      |
+| `export_copied`          | `format`: `svg` \| `md` · `outcome`: `copied` \| `failed`                                                                                    | The copy button settled                                                              |
+| `store_link_opened`      | `store`: `play` · `placement`: `hero` \| `header` \| `footer`                                                                                | A Google Play link was clicked                                                       |
+| `section_navigated`      | `section`: `how` \| `custom` \| `export` \| `widget`                                                                                         | A header section link was clicked                                                    |
+| `theme_changed`          | `theme`: `light` \| `dark` \| `system`                                                                                                       | The colour-scheme toggle was clicked                                                 |
+| `contact_message_sent`   | `outcome`: `sent` \| `rejected` \| `failed`                                                                                                  | A Contact Message left the form: accepted, refused by the server, or never delivered |
 
 Both GA4 and Better Stack receive every event, and each only once its own consent service (`ga4`, `betterstack`, under the `analytics` category) has been accepted; with neither accepted, nothing is sent. The links carry their event declaratively, as `data-usage-event` attributes read by one delegated click listener, so a value outside the closed set is ignored rather than forwarded.
 

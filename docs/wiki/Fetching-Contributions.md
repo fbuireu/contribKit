@@ -18,11 +18,11 @@ The repository builds the URL, encoding the username and optionally scoping to a
 
 The username is always `encodeURIComponent`-escaped before being placed in the path.
 
-| Request | Resulting URL |
-|---------|---------------|
-| latest year | `.../users/torvalds/contributions` |
-| past year `2022` | `.../users/torvalds/contributions?from=2022-01-01&to=2022-12-31` |
-| current year `2026` | `.../users/torvalds/contributions?from=2026-01-01` |
+| Request             | Resulting URL                                                    |
+| ------------------- | ---------------------------------------------------------------- |
+| latest year         | `.../users/torvalds/contributions`                               |
+| past year `2022`    | `.../users/torvalds/contributions?from=2022-01-01&to=2022-12-31` |
+| current year `2026` | `.../users/torvalds/contributions?from=2026-01-01`               |
 
 ---
 
@@ -30,13 +30,13 @@ The username is always `encodeURIComponent`-escaped before being placed in the p
 
 GitHub serves this fragment to browser-like clients, so the fetch sends matching headers:
 
-| Header | Value |
-|--------|-------|
-| `User-Agent` | a desktop Chrome UA string |
-| `Accept` | `text/html, */*` |
-| `Accept-Language` | `en-US,en;q=0.9` |
-| `X-Requested-With` | `XMLHttpRequest` |
-| `Referer` | `https://github.com/{login}` |
+| Header             | Value                        |
+| ------------------ | ---------------------------- |
+| `User-Agent`       | a desktop Chrome UA string   |
+| `Accept`           | `text/html, */*`             |
+| `Accept-Language`  | `en-US,en;q=0.9`             |
+| `X-Requested-With` | `XMLHttpRequest`             |
+| `Referer`          | `https://github.com/{login}` |
 
 Redirects are followed (`redirect: "follow"`).
 
@@ -46,14 +46,14 @@ Redirects are followed (`redirect: "follow"`).
 
 The repository never throws. Network and HTTP outcomes are converted to a domain `Failure` at the boundary:
 
-| Condition | Result |
-|-----------|--------|
-| `fetch` or `response.text()` throws, including the 20-second `AbortSignal.timeout`, which aborts the body too | `network(<the error's message>)` |
-| `404` | `notFound(username)` |
-| `429` | `rateLimited({ message, retryAfterSeconds })`: the wait GitHub named, in either RFC form, or `null` |
-| any other non-OK status | `upstream("GitHub returned <status>")` |
-| OK but no Contribution Days parsed | `parse("Could not parse contributions")` |
-| OK with Contribution Days | `ContributionCalendar` |
+| Condition                                                                                                     | Result                                                                                              |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `fetch` or `response.text()` throws, including the 20-second `AbortSignal.timeout`, which aborts the body too | `network(<the error's message>)`                                                                    |
+| `404`                                                                                                         | `notFound(username)`                                                                                |
+| `429`                                                                                                         | `rateLimited({ message, retryAfterSeconds })`: the wait GitHub named, in either RFC form, or `null` |
+| any other non-OK status                                                                                       | `upstream("GitHub returned <status>")`                                                              |
+| OK but no Contribution Days parsed                                                                            | `parse("Could not parse contributions")`                                                            |
+| OK with Contribution Days                                                                                     | `ContributionCalendar`                                                                              |
 
 A successful result is `{ username, year, days, totalContributions }`, where `days` are the parsed `ContributionDay`s and `totalContributions` is the summed yearly count, or `null` the moment an active day's Count could not be read.
 

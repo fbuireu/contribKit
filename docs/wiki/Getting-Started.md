@@ -16,12 +16,12 @@ No login and no token: ContribKit only reads **public** contribution data.
 
 ### What you can customize
 
-| Option | Choices |
-|--------|---------|
-| Palette | GitHub, Catppuccin, Nord, Dracula, Gruvbox, Sunset, Tokyo Night, One Dark, Rosé Pine, Solarized, Monokai |
-| Shape | rounded, square, circle, dot, hex |
-| Background | transparent, any hex (`#101010`), or a CSS color name |
-| Year | any integer from **2005** to the current year |
+| Option     | Choices                                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| Palette    | GitHub, Catppuccin, Nord, Dracula, Gruvbox, Sunset, Tokyo Night, One Dark, Rosé Pine, Solarized, Monokai |
+| Shape      | rounded, square, circle, dot, hex                                                                        |
+| Background | transparent, any hex (`#101010`), or a CSS color name                                                    |
+| Year       | any integer from **2005** to the current year                                                            |
 
 ---
 

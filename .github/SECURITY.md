@@ -6,11 +6,11 @@ ContribKit is delivered as a continuously deployed web app and public API, and
 a mobile app released to the stores. Only the latest of each is supported:
 security fixes land on `main` and roll out from there.
 
-| Component | Supported |
-| --- | --- |
+| Component                                    | Supported                     |
+| -------------------------------------------- | ----------------------------- |
 | The web app and public API, `contribkit.app` | The latest deploy from `main` |
-| The mobile app | The latest store release |
-| Anything older | No |
+| The mobile app                               | The latest store release      |
+| Anything older                               | No                            |
 
 ## Scope
 
@@ -58,7 +58,7 @@ Please check these before reporting:
   edge, and a browser gets the JSON. It is a Cloudflare setting, not a
   finding against the Worker.
 
-A report that one of these exposes something *beyond* its documented scope is
+A report that one of these exposes something _beyond_ its documented scope is
 very much welcome.
 
 ## Reporting a Vulnerability

@@ -5,23 +5,23 @@ project that is implemented twice: the Dart mirror is [`app/lib/domain/`](../../
 the two are meant to stay diffable concept by concept
 ([ADR 0003](../../../docs/adr/0003-layered-domain-architecture-in-both-clients.md)).
 
-The design-token JSON arrives through `@shared` as *data*: `palettes.json` in [`palette.ts`](./value-objects/palette.ts), `shapes.json` in
+The design-token JSON arrives through `@shared` as _data_: `palettes.json` in [`palette.ts`](./value-objects/palette.ts), `shapes.json` in
 [`cell-shape.ts`](./value-objects/cell-shape.ts), `usernames.json` in [`username.ts`](./value-objects/username.ts). The ports, `ContributionRepository` and
 `ContactMessageRepository`, both live in [`repositories/types.ts`](./repositories/types.ts); every implementation
 lives in `infrastructure/`.
 
 ## The value objects, and how each fails
 
-| Value object | Rule | On failure |
-| --- | --- | --- |
-| `ContactMessage` | every field trimmed; an empty name becomes `null`; the name is at most `MAX_CONTACT_NAME_LENGTH` characters; the email rule is strict (one `@`, a dot in the domain, no whitespace, no `<`, `>` or `"`, at most `MAX_CONTACT_EMAIL_LENGTH` characters); the body is `MIN_CONTACT_BODY_LENGTH`…`MAX_CONTACT_BODY_LENGTH` characters | `InvalidInput(name)` / `InvalidInput(email)` / `InvalidInput(message)` |
-| `Username` | trimmed, then `/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/`: 1–39 chars, no leading or trailing hyphen | `InvalidInput(username)` |
-| `Year` | `null` / `''` / `undefined` → `null`: no Year was given; otherwise an integer from `MIN_YEAR` to the `thisYear` the caller passes | `InvalidInput(year)` |
-| `Color` | trimmed, then six or eight hex digits with or without a `#`, stored with the `#` | `InvalidInput(color)` |
-| `EmbedBackground` | `transparent`, a `#` and three to eight hex digits, or one to thirty letters: nothing that can leave a `fill` attribute or a CSS colour | the SVG route falls back to `transparent` |
-| `IsoDate` | a zero-padded `YYYY-MM-DD` that names a real calendar date | `InvalidInput(date)` |
-| `ContributionLevel` | `clampLevel` forces any number into `0–4` | never fails: it clamps, rounds, and answers `0` for `NaN` |
-| `Palette` / `CellShape` | `paletteByKey` falls back to `DEFAULT_PALETTE_KEY` (`github`) for an unknown key; `isCellShape` guards a Cell Shape and the caller falls back to `DEFAULT_CELL_SHAPE` (the first key in `shapes.json` the union knows) | never fails: it defaults |
+| Value object            | Rule                                                                                                                                                                                                                                                                                                                               | On failure                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `ContactMessage`        | every field trimmed; an empty name becomes `null`; the name is at most `MAX_CONTACT_NAME_LENGTH` characters; the email rule is strict (one `@`, a dot in the domain, no whitespace, no `<`, `>` or `"`, at most `MAX_CONTACT_EMAIL_LENGTH` characters); the body is `MIN_CONTACT_BODY_LENGTH`…`MAX_CONTACT_BODY_LENGTH` characters | `InvalidInput(name)` / `InvalidInput(email)` / `InvalidInput(message)` |
+| `Username`              | trimmed, then `/^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,37}[a-zA-Z0-9])?$/`: 1–39 chars, no leading or trailing hyphen                                                                                                                                                                                                                       | `InvalidInput(username)`                                               |
+| `Year`                  | `null` / `''` / `undefined` → `null`: no Year was given; otherwise an integer from `MIN_YEAR` to the `thisYear` the caller passes                                                                                                                                                                                                  | `InvalidInput(year)`                                                   |
+| `Color`                 | trimmed, then six or eight hex digits with or without a `#`, stored with the `#`                                                                                                                                                                                                                                                   | `InvalidInput(color)`                                                  |
+| `EmbedBackground`       | `transparent`, a `#` and three to eight hex digits, or one to thirty letters: nothing that can leave a `fill` attribute or a CSS colour                                                                                                                                                                                            | the SVG route falls back to `transparent`                              |
+| `IsoDate`               | a zero-padded `YYYY-MM-DD` that names a real calendar date                                                                                                                                                                                                                                                                         | `InvalidInput(date)`                                                   |
+| `ContributionLevel`     | `clampLevel` forces any number into `0–4`                                                                                                                                                                                                                                                                                          | never fails: it clamps, rounds, and answers `0` for `NaN`              |
+| `Palette` / `CellShape` | `paletteByKey` falls back to `DEFAULT_PALETTE_KEY` (`github`) for an unknown key; `isCellShape` guards a Cell Shape and the caller falls back to `DEFAULT_CELL_SHAPE` (the first key in `shapes.json` the union knows)                                                                                                             | never fails: it defaults                                               |
 
 **A brand or a `_tag` object.** A value object that is one primitive with nothing beside it, unwrapped wherever it is
 used, is a brand over that primitive, whose guard is the rule itself and so builds the value without a cast
@@ -83,7 +83,7 @@ default, joins the rest with a single `&`, takes a `CellShape` and URL-encodes t
 the same origin, segment and extension, because the app's Markdown Export writes an Embed URL the web has to serve.
 The test reads the Dart with a regex and looks for the literal `const EMBED_ORIGIN = "…"` here, so **the shape of
 these three declarations is load-bearing**: split one across two lines, or move it onto an object, and the contract
-fails against code that is perfectly correct. It also asserts that both clients omit the *same* defaults: the
+fails against code that is perfectly correct. It also asserts that both clients omit the _same_ defaults: the
 Palette `github`, and the Cell Shape that is **first in [`shared/shapes.json`](../../../shared/shapes.json)**, which the web derives and
 the Dart spells as a literal, so reordering that file fails the contract until the two agree again. Neither builder
 emits a Background. The **route** accepts `background`, which `isEmbedBackground` checks and the renderer's options require as an `EmbedBackground`: it is
@@ -129,8 +129,8 @@ the calendar renders blank. Workers run in UTC and never show it. Before touchin
   while the stats run over the days the caller hands them. Both call sites (the server render in
   [`pages/index.astro`](../pages/index.astro) and the client refresh in
   [`ui/utils/page-init.ts`](../ui/utils/page-init.ts)) go through it.
-- **A shape needs two edits, not one.** `CELL_SHAPES` is built from `shared/shapes.json` *filtered through the
-  hand-written `CellShape` union*, so a token added to the JSON alone is dropped everywhere: it never reaches the
+- **A shape needs two edits, not one.** `CELL_SHAPES` is built from `shared/shapes.json` _filtered through the
+  hand-written `CellShape` union_, so a token added to the JSON alone is dropped everywhere: it never reaches the
   Customizer, the endpoint or `renderCellShape`. Add the `CellShape` member in the same change as the JSON; the
   compiler then asks for its arm in every exhaustive map and `switch` over the union: `SHAPE_MARKUP_RENDERERS` and
   `radiusFor` here, `CELL_LINE_RENDERERS` in `code-preview.ts` and `SHAPE_PREVIEWS` in `render-svg.ts`. The order

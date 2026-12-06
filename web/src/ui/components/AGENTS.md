@@ -4,15 +4,15 @@ Every Astro component, grouped by role. CSS, component-local logic and tests are
 
 ## Layout
 
-| Directory | Role |
-|---|---|
-| `core/` | App shell and head plumbing on every page: `layouts/` (`BaseLayout`), `header/`, `footer/`, `seo/`, `telemetry/`, `cookie-consent/`. `BaseLayout` composes `header` and `footer`, `seo` and `telemetry` in the head, and `cookie-consent` at the end of the body. |
-| `hero/` · `customizer/` · `export/` · `how-it-works/` · `home-screen-widget/` | Home-page feature sections: one folder each (`.astro` + `.css` + any local logic). |
-| `grid/` | The Contribution Calendar: `CellTooltip` plus its rendering utilities (`calendar`, `render-svg`, `mini-grid`, `contribution`, `grid-geometry`). |
-| `contact/` | The `/contact` page's section: `Contact.astro`, its colocated `contact.css`, and `contact-form.ts`, the client controller that posts to `/api/contact`. It is the only component group that submits anything ([ADR 0030](../../../../docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md)). |
-| `error/` | The 404/500 UI: `ErrorView` + `ContributionCode` + `glyph-utils`, generic over code and tone. |
-| `icons/` | Inline SVG icon components: no external icon library. |
-| `legal/` | Shared styles for the legal pages. |
+| Directory                                                                     | Role                                                                                                                                                                                                                                                                                                                   |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `core/`                                                                       | App shell and head plumbing on every page: `layouts/` (`BaseLayout`), `header/`, `footer/`, `seo/`, `telemetry/`, `cookie-consent/`. `BaseLayout` composes `header` and `footer`, `seo` and `telemetry` in the head, and `cookie-consent` at the end of the body.                                                      |
+| `hero/` · `customizer/` · `export/` · `how-it-works/` · `home-screen-widget/` | Home-page feature sections: one folder each (`.astro` + `.css` + any local logic).                                                                                                                                                                                                                                     |
+| `grid/`                                                                       | The Contribution Calendar: `CellTooltip` plus its rendering utilities (`calendar`, `render-svg`, `mini-grid`, `contribution`, `grid-geometry`).                                                                                                                                                                        |
+| `contact/`                                                                    | The `/contact` page's section: `Contact.astro`, its colocated `contact.css`, and `contact-form.ts`, the client controller that posts to `/api/contact`. It is the only component group that submits anything ([ADR 0030](../../../../docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md)). |
+| `error/`                                                                      | The 404/500 UI: `ErrorView` + `ContributionCode` + `glyph-utils`, generic over code and tone.                                                                                                                                                                                                                          |
+| `icons/`                                                                      | Inline SVG icon components: no external icon library.                                                                                                                                                                                                                                                                  |
+| `legal/`                                                                      | Shared styles for the legal pages.                                                                                                                                                                                                                                                                                     |
 
 - **The figures in the hero go through `formatTotalContributions` and `formatStreak`**, in
   [`grid/contribution.ts`](./grid/contribution.ts), the functions `Hero.astro` and the client's `updateHeroStats`
@@ -47,15 +47,15 @@ Every Astro component, grouped by role. CSS, component-local logic and tests are
 whole geometry from one call to `calendarLayout`** in `@domain/services/svg-geometry` and their cells from
 `@domain/services/cell-shapes`, so a cell is identical in both by construction. The differences are deliberate:
 
-|  | Server (`svgStringRenderer`) | Client (`render-svg.ts`) |
-| --- | --- | --- |
-| Per-cell attributes | none: fill only | `data-date`, plus `data-count` **only when the count is known** |
-| Root sizing | fixed `width`/`height` in pixels | `width="100%"` with `overflow:visible`, so it scales in the card |
-| Label colour | hardcoded `rgba(255,255,255,…)` | `var(--text-dim)` / `var(--text-dimmer)`, so it follows the page theme |
-| Label font | a `font-family="ui-monospace,monospace"` **attribute** | `font-family:var(--font-mono)` inside a `style`, for the same reason |
-| Month label opacity | none | an extra `opacity:.85` |
-| Background | a `<rect>` when the Background is not transparent | never: the card behind it is the background |
-| Consumed as | an `<img>` in someone else's document | live DOM on this page |
+|                     | Server (`svgStringRenderer`)                           | Client (`render-svg.ts`)                                               |
+| ------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Per-cell attributes | none: fill only                                        | `data-date`, plus `data-count` **only when the count is known**        |
+| Root sizing         | fixed `width`/`height` in pixels                       | `width="100%"` with `overflow:visible`, so it scales in the card       |
+| Label colour        | hardcoded `rgba(255,255,255,…)`                        | `var(--text-dim)` / `var(--text-dimmer)`, so it follows the page theme |
+| Label font          | a `font-family="ui-monospace,monospace"` **attribute** | `font-family:var(--font-mono)` inside a `style`, for the same reason   |
+| Month label opacity | none                                                   | an extra `opacity:.85`                                                 |
+| Background          | a `<rect>` when the Background is not transparent      | never: the card behind it is the background                            |
+| Consumed as         | an `<img>` in someone else's document                  | live DOM on this page                                                  |
 
 That table is the complete list. Nothing detects a new divergence; adding a row is manual.
 
@@ -64,7 +64,7 @@ colours a compile error to break, and each day's level is already a `Contributio
 clamps it at construction. `RenderCalendarStringParams` lives beside it in [`render-svg.ts`](./grid/render-svg.ts):
 anything a renderer's caller must know goes beside the renderer, never in [`calendar.ts`](./grid/calendar.ts), the
 placeholder generator. `shapePreviewSVG` takes a `CellShape` too, because [`Customizer.astro`](./customizer/Customizer.astro) maps over `CELL_SHAPES`
-and the value flows *into* the markup rather than out of it.
+and the value flows _into_ the markup rather than out of it.
 
 **An unknown Count leaves no `data-count`.** [`ui/utils/cell-tooltip.ts`](../utils/cell-tooltip.ts) reads that absence as `null`, and a
 value that is not a whole number of contributions the same way, and `formatContribLabel` says "Contributions unknown

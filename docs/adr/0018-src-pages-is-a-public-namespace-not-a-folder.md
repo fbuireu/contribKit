@@ -10,7 +10,7 @@ Accepted.
 
 Two conventions this repo applies everywhere collided with one Astro rule, and nobody noticed for months.
 
-The conventions: tests are colocated next to the code they cover, and every source layer carries a nested `AGENTS.md`. The second is not a preference but an assertion in [`docs/docs-consistency.test.ts`](../docs-consistency.test.ts), so the file *must* exist at [`web/src/pages/AGENTS.md`](../../web/src/pages/AGENTS.md).
+The conventions: tests are colocated next to the code they cover, and every source layer carries a nested `AGENTS.md`. The second is not a preference but an assertion in [`docs/docs-consistency.test.ts`](../docs-consistency.test.ts), so the file _must_ exist at [`web/src/pages/AGENTS.md`](../../web/src/pages/AGENTS.md).
 
 The Astro rule: every file under `src/pages` that is not prefixed with `_` becomes a public route, and `.md` is in the default `pageExtensions` alongside `.astro` and `.html`.
 

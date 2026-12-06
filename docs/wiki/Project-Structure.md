@@ -11,11 +11,11 @@ ContribKit/
 └── .github/    CI/CD workflows
 ```
 
-| Directory | Component | Stack |
-|-----------|-----------|-------|
-| `web/` | contribkit.app + SVG/JSON API | Astro · TypeScript · Cloudflare Workers |
-| `app/` | iOS & Android app, Android widgets | Flutter · Riverpod · RevenueCat |
-| `shared/` | Palettes, shapes, usernames | JSON consumed by both apps |
+| Directory | Component                          | Stack                                   |
+| --------- | ---------------------------------- | --------------------------------------- |
+| `web/`    | contribkit.app + SVG/JSON API      | Astro · TypeScript · Cloudflare Workers |
+| `app/`    | iOS & Android app, Android widgets | Flutter · Riverpod · RevenueCat         |
+| `shared/` | Palettes, shapes, usernames        | JSON consumed by both apps              |
 
 ---
 
@@ -74,11 +74,11 @@ See **[Mobile App](Mobile-App)**.
 
 The single source of truth for data used by both apps:
 
-| File | Contents |
-|------|----------|
-| `palettes.json` | Every color palette, one color per Contribution Level plus the light-theme `none` |
-| `shapes.json` | Every cell shape |
-| `usernames.json` | Suggested usernames |
+| File             | Contents                                                                          |
+| ---------------- | --------------------------------------------------------------------------------- |
+| `palettes.json`  | Every color palette, one color per Contribution Level plus the light-theme `none` |
+| `shapes.json`    | Every cell shape                                                                  |
+| `usernames.json` | Suggested usernames                                                               |
 
 > **Edit the JSON here, never the copies under [`app/assets/`](https://github.com/fbuireu/contribKit/tree/main/app/assets).**
 
@@ -95,8 +95,8 @@ The single source of truth for data used by both apps:
 
 Repo-wide Node scripts, invoked by Git hooks and CI:
 
-| Script | Purpose |
-|--------|---------|
+| Script                                                                                                     | Purpose                                                                                                 |
+| ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [`sync-shared-assets.mjs`](https://github.com/fbuireu/contribKit/blob/main/scripts/sync-shared-assets.mjs) | Copies `shared/*.json` → `app/assets/*.json` (`--stage` re-stages them). Exposed as `pnpm sync:assets`. |
 
 See **[Git Hooks](Git-Hooks)** for how these run.

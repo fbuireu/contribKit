@@ -46,10 +46,10 @@
 <summary><strong>All query parameters</strong></summary>
 
 | Parameter    | Default       | Values                                                                                                                      |
-| ------------ | ------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| ------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `palette`    | `github`      | `github`, `catppuccin`, `nord`, `dracula`, `gruvbox`, `sunset`, `tokyonight`, `onedark`, `rosepine`, `solarized`, `monokai` |
-| `shape`      | `rounded`     | `rounded`, `square`, `circle`, `dot`, `hex`                                                                                  |
-| `background` | `transparent` | `transparent`, any hex color (`#101010`), or a CSS color name                                                                |
+| `shape`      | `rounded`     | `rounded`, `square`, `circle`, `dot`, `hex`                                                                                 |
+| `background` | `transparent` | `transparent`, any hex color (`#101010`), or a CSS color name                                                               |
 
 Unknown values silently fall back to the default, so the image never breaks.
 
@@ -59,12 +59,12 @@ Unknown values silently fall back to the default, so the image never breaks.
 
 ## API
 
-| Endpoint                             | Returns            | Description                                                              |
-| ------------------------------------ | ------------------ | ------------------------------------------------------------------------ |
-| `GET /user/:username.svg`            | `image/svg+xml`    | Rendered calendar; accepts `palette`, `shape`, `background` query params |
-| `GET /api/contributions?user=&year=` | `application/json` | Contribution Days as `days` (`date`, `level`, `count`) plus yearly total |
+| Endpoint                             | Returns            | Description                                                                                                   |
+| ------------------------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `GET /user/:username.svg`            | `image/svg+xml`    | Rendered calendar; accepts `palette`, `shape`, `background` query params                                      |
+| `GET /api/contributions?user=&year=` | `application/json` | Contribution Days as `days` (`date`, `level`, `count`) plus yearly total                                      |
 | `POST /api/contact`                  | `application/json` | Sends a Contact Message as email through Cloudflare Email Routing; body `{ name?, email, message, website? }` |
-| `GET /api/health`                    | `application/json` | Deployment health: env vars/bindings presence (never values)             |
+| `GET /api/health`                    | `application/json` | Deployment health: env vars/bindings presence (never values)                                                  |
 
 - **Caching.** A calendar from either data route is `public, max-age=3600, stale-while-revalidate=86400`; **every failure is `no-store`**, as is every answer of `/api/contact` and `/api/health`; and the landing page is `private` whatever happens: an hour when the visitor named someone and the calendar loaded, `no-store` otherwise. Behind all of them, the Worker's own request to GitHub is held in Cloudflare's cache for an hour (`cf.cacheTtl`), which never shows in a response header. The [How It Works](https://github.com/fbuireu/contribKit/wiki/How-It-Works#caching-three-layers) wiki page draws the three layers.
 - **Rate limiting.** Only `/api/*`, per IP: 100 req/min on every path but `/api/contact`, which, whatever the method, has its own bucket at **5 req/min** because it protects a mailbox rather than an upstream. `/user/:username.svg` is deliberately not rate-limited, because README embeds reach it through GitHub's shared image proxy ([ADR 0010](../docs/adr/0010-rate-limit-only-the-json-api.md)).
@@ -104,14 +104,14 @@ ContribKit reads GitHub's **public** contributions page: no API token, no OAuth 
 
 DDD-ish layers. The rules are in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md), and each layer has a colocated `AGENTS.md` for whoever works in it:
 
-| Layer                                                  | Role                                                            |
-| ------------------------------------------------------- | --------------------------------------------------------------- |
-| **[domain](src/domain/AGENTS.md)**                     | Pure business core: value objects, entities, failures, geometry |
-| **[application](src/application/AGENTS.md)**           | Curried use cases and `Failure` → HTTP mapping                  |
-| **[infrastructure](src/infrastructure/AGENTS.md)**     | GitHub scraping, SVG string renderer, email delivery, logging    |
-| **[ui](src/ui/AGENTS.md)**                             | Astro components, client interactivity, styles                  |
-| **[ui/components](src/ui/components/AGENTS.md)**       | Component groups, colocation and error-page rules               |
-| **[pages](src/pages/AGENTS.md)**                       | Routes: the only layer that wires everything together            |
+| Layer                                              | Role                                                            |
+| -------------------------------------------------- | --------------------------------------------------------------- |
+| **[domain](src/domain/AGENTS.md)**                 | Pure business core: value objects, entities, failures, geometry |
+| **[application](src/application/AGENTS.md)**       | Curried use cases and `Failure` → HTTP mapping                  |
+| **[infrastructure](src/infrastructure/AGENTS.md)** | GitHub scraping, SVG string renderer, email delivery, logging   |
+| **[ui](src/ui/AGENTS.md)**                         | Astro components, client interactivity, styles                  |
+| **[ui/components](src/ui/components/AGENTS.md)**   | Component groups, colocation and error-page rules               |
+| **[pages](src/pages/AGENTS.md)**                   | Routes: the only layer that wires everything together           |
 
 ---
 
@@ -121,22 +121,22 @@ DDD-ish layers. The rules are in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md)
 pnpm install
 ```
 
-| Command                  | Action                                      |
-| ------------------------ | ------------------------------------------- |
-| `pnpm dev`               | Local dev server (generates wrangler types) |
-| `pnpm wrangler:dev`      | Build + run under the Workers runtime       |
-| `pnpm build`             | Production build                            |
-| `pnpm test:ut`           | Vitest unit tests                           |
-| `pnpm test:ut:coverage`  | the same, with the coverage floor           |
-| `pnpm test:docs`         | the documentation-consistency contract alone |
-| `pnpm test:e2e`          | Playwright e2e tests, in Chromium and WebKit |
-| `pnpm lint:all`          | Biome lint                                  |
-| `pnpm check`             | `astro check` (Astro diagnostics)           |
-| `pnpm typecheck`         | wrangler types + astro sync + `tsc --noEmit` |
-| `pnpm format:all`        | Biome format (write)                        |
-| `pnpm format:check`      | Biome format check (read-only)              |
-| `pnpm verify`            | format check, typecheck, `astro check` and the coverage run: the checks CI runs, as parallel steps |
-| `pnpm verify:changed`    | the same without the coverage floor, over the tests touched since `origin/main`, plus the docs contract: what `pre-push` runs |
+| Command                 | Action                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`              | Local dev server (generates wrangler types)                                                                                   |
+| `pnpm wrangler:dev`     | Build + run under the Workers runtime                                                                                         |
+| `pnpm build`            | Production build                                                                                                              |
+| `pnpm test:ut`          | Vitest unit tests                                                                                                             |
+| `pnpm test:ut:coverage` | the same, with the coverage floor                                                                                             |
+| `pnpm test:docs`        | the documentation-consistency contract alone                                                                                  |
+| `pnpm test:e2e`         | Playwright e2e tests, in Chromium and WebKit                                                                                  |
+| `pnpm lint:all`         | Biome lint                                                                                                                    |
+| `pnpm check`            | `astro check` (Astro diagnostics)                                                                                             |
+| `pnpm typecheck`        | wrangler types + astro sync + `tsc --noEmit`                                                                                  |
+| `pnpm format:all`       | Biome format (write)                                                                                                          |
+| `pnpm format:check`     | Biome format check (read-only)                                                                                                |
+| `pnpm verify`           | format check, typecheck, `astro check` and the coverage run: the checks CI runs, as parallel steps                            |
+| `pnpm verify:changed`   | the same without the coverage floor, over the tests touched since `origin/main`, plus the docs contract: what `pre-push` runs |
 
 ### Local environment
 
@@ -146,7 +146,7 @@ The build reads its variables from the environment, and Astro also loads them fr
 cp .env.example .env
 ```
 
-`MAINTAINER_EMAIL` and `PUBLIC_GOOGLE_ANALYTICS_ID` are required by the `astro:env` schema in [`astro.config.ts`](./astro.config.ts): without them `pnpm build` fails, and `pnpm dev` starts but answers every request with Astro's *environment variables … are invalid* error. Any value does locally. `PUBLIC_BETTER_STACK_TRACKING_TOKEN` is optional. `SITE_URL` falls back to `https://contribkit.app`, and `astro.config.ts` reads it from the shell's environment rather than from `.env`, so export it to change it. The rate limiters and `CONTACT_EMAIL` are Cloudflare bindings declared in [`wrangler.toml`](./wrangler.toml), not variables, so no `.env` sets them.
+`MAINTAINER_EMAIL` and `PUBLIC_GOOGLE_ANALYTICS_ID` are required by the `astro:env` schema in [`astro.config.ts`](./astro.config.ts): without them `pnpm build` fails, and `pnpm dev` starts but answers every request with Astro's _environment variables … are invalid_ error. Any value does locally. `PUBLIC_BETTER_STACK_TRACKING_TOKEN` is optional. `SITE_URL` falls back to `https://contribkit.app`, and `astro.config.ts` reads it from the shell's environment rather than from `.env`, so export it to change it. The rate limiters and `CONTACT_EMAIL` are Cloudflare bindings declared in [`wrangler.toml`](./wrangler.toml), not variables, so no `.env` sets them.
 
 ---
 
@@ -161,7 +161,7 @@ Both deploys run from [`ci.yml`](../.github/workflows/ci.yml), behind `Verify (w
 > **That set is decided by a job, not by a `paths:` filter**, and the difference is the point: a filtered workflow reports nothing on a pull request outside its paths, so a check that has to be required cannot live behind one. `ci.yml` carries no filter; a `changes` job diffs the range and every other job is gated on its output by `if:`. The web set is `web/`, `shared/`, `scripts/`, `docs/`, any root `*.md`, the root [`package.json`](../package.json), `pnpm-workspace.yaml`, `pnpm-lock.yaml`, [`lefthook.yml`](../lefthook.yml), `.nvmrc` and the whole of `.github/`. A documentation-only push to `main` therefore redeploys the Worker, which is accepted because the deploy is idempotent. The documentation-consistency contract needs none of this: `Docs Contract` is its own job with no gate at all, so it fires on every event whatever changed ([ADR 0015](../docs/adr/0015-the-maintenance-contract-is-enforced-by-a-test.md)).
 
 > [!IMPORTANT]
-> **How environments work with `@astrojs/cloudflare`:** there are two switches and both are set. `CLOUDFLARE_ENV=<env> astro build` is Astro's, and decides which [`wrangler.toml`](./wrangler.toml) `[env.NAME]` block the adapter resolves into `dist/server/wrangler.json`; `wrangler deploy --env <env>` is wrangler's, and decides which block the deploy selects. [`_deploy.yml`](../.github/workflows/_deploy.yml) derives one stage name from the GitHub Environment and passes it to both, with `--name` on top for previews. Without the second, the bindings that live solely under `[env.production]`, the custom domain and the `API_RATE_LIMITER` and `CONTACT_RATE_LIMITER` limits, would never reach the Worker. A mismatched pair is not silent: wrangler compares the flag with the generated config's `targetEnvironment` and fails with *This does not match the target environment*.
+> **How environments work with `@astrojs/cloudflare`:** there are two switches and both are set. `CLOUDFLARE_ENV=<env> astro build` is Astro's, and decides which [`wrangler.toml`](./wrangler.toml) `[env.NAME]` block the adapter resolves into `dist/server/wrangler.json`; `wrangler deploy --env <env>` is wrangler's, and decides which block the deploy selects. [`_deploy.yml`](../.github/workflows/_deploy.yml) derives one stage name from the GitHub Environment and passes it to both, with `--name` on top for previews. Without the second, the bindings that live solely under `[env.production]`, the custom domain and the `API_RATE_LIMITER` and `CONTACT_RATE_LIMITER` limits, would never reach the Worker. A mismatched pair is not silent: wrangler compares the flag with the generated config's `targetEnvironment` and fails with _This does not match the target environment_.
 
 See the **[root README](../README.md#monorepo-development)** for the GitHub Environments naming convention shared with the app.
 
@@ -171,15 +171,15 @@ See the **[root README](../README.md#monorepo-development)** for the GitHub Envi
 
 All BetterStack/GA vars are build-time (`import.meta.env`, Vite-inlined), and the Better Stack token is the browser's alone: the server logger sends nothing itself, it writes to `console` and Cloudflare exports the logs over OTLP ([Observability](#observability)), so the Worker holds no Better Stack secret at all.
 
-| Variable                            | Type            | Used by                                     | Where it lives                  |
-| ----------------------------------- | --------------- | -------------------------------------------- | ------------------------------- |
-| `PUBLIC_GOOGLE_ANALYTICS_ID`        | build-time      | GA (browser)                                 | GitHub Environment **variable** |
-| `PUBLIC_BETTER_STACK_TRACKING_TOKEN` | build-time     | Better Stack browser tag (RUM), from the app's **Frontend** tab | GitHub Environment **variable** |
-| `API_RATE_LIMITER`                  | runtime binding | rate limiter for every `/api/` path but `/api/contact` | `wrangler.toml` per env         |
-| `CONTACT_RATE_LIMITER`              | runtime binding | rate limiter for `/api/contact`              | `wrangler.toml` per env         |
-| `CONTACT_EMAIL`                     | runtime binding | `send_email`, sending from `contact@contribkit.app` | `wrangler.toml`, top level and per env |
-| `MAINTAINER_EMAIL`               | build-time      | the verified mailbox a Contact Message is delivered to; required by the `astro:env` schema, so a build without it fails, an unset GitHub variable included, since Astro reads its empty string as missing | GitHub **repository variable** |
-| `SITE_URL`                          | build-time      | the site's origin (`site` in `astro.config.ts`, and the smoke run's base URL); falls back to `https://contribkit.app` | GitHub **repository variable** |
+| Variable                             | Type            | Used by                                                                                                                                                                                                   | Where it lives                         |
+| ------------------------------------ | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `PUBLIC_GOOGLE_ANALYTICS_ID`         | build-time      | GA (browser)                                                                                                                                                                                              | GitHub Environment **variable**        |
+| `PUBLIC_BETTER_STACK_TRACKING_TOKEN` | build-time      | Better Stack browser tag (RUM), from the app's **Frontend** tab                                                                                                                                           | GitHub Environment **variable**        |
+| `API_RATE_LIMITER`                   | runtime binding | rate limiter for every `/api/` path but `/api/contact`                                                                                                                                                    | `wrangler.toml` per env                |
+| `CONTACT_RATE_LIMITER`               | runtime binding | rate limiter for `/api/contact`                                                                                                                                                                           | `wrangler.toml` per env                |
+| `CONTACT_EMAIL`                      | runtime binding | `send_email`, sending from `contact@contribkit.app`                                                                                                                                                       | `wrangler.toml`, top level and per env |
+| `MAINTAINER_EMAIL`                   | build-time      | the verified mailbox a Contact Message is delivered to; required by the `astro:env` schema, so a build without it fails, an unset GitHub variable included, since Astro reads its empty string as missing | GitHub **repository variable**         |
+| `SITE_URL`                           | build-time      | the site's origin (`site` in `astro.config.ts`, and the smoke run's base URL); falls back to `https://contribkit.app`                                                                                     | GitHub **repository variable**         |
 
 Hit [`/api/health`](https://contribkit.app/api/health) to verify which vars/bindings the deployed worker was built/configured with (presence only, never values).
 

@@ -4,7 +4,7 @@ Date: 2026-09-16
 
 ## Status
 
-Accepted. Holds the web half of [4](0004-typed-failures-instead-of-thrown-exceptions.md) against the obvious alternative, and records what would overturn it. Amended 2026-09-30: Zod also checks what the browser reads and the scraper's Count, always through `astro/zod`; the *Decision* section carries the amendment.
+Accepted. Holds the web half of [4](0004-typed-failures-instead-of-thrown-exceptions.md) against the obvious alternative, and records what would overturn it. Amended 2026-09-30: Zod also checks what the browser reads and the scraper's Count, always through `astro/zod`; the _Decision_ section carries the amendment.
 
 ## Context
 
@@ -14,14 +14,14 @@ The question came up directly, so here is the measurement it deserves. Every fig
 
 What Effect would take away:
 
-| | Count |
-| --- | --- |
-| `isFailure` guards | 12, spread as 6 in `pages/`, 3 in `application/`, 1 each in `domain/`, `infrastructure/` and `ui/` |
-| Functions typed `T \| Failure` | 7 |
-| Longest run of guards in one function | 4, in [`pages/api/contributions.ts`](../../web/src/pages/api/contributions.ts) |
-| Longest run of `await`s in one function | 3, in [`pages/api/contact.ts`](../../web/src/pages/api/contact.ts) |
-| Files that bind a dependency by hand | 2, [`_contributions.ts`](../../web/src/pages/_contributions.ts) and [`_contact.ts`](../../web/src/pages/_contact.ts) |
-| Hand-rolled retry or timeout | 1, the `AbortSignal.timeout` in the GitHub scraper |
+|                                         | Count                                                                                                                |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `isFailure` guards                      | 12, spread as 6 in `pages/`, 3 in `application/`, 1 each in `domain/`, `infrastructure/` and `ui/`                   |
+| Functions typed `T \| Failure`          | 7                                                                                                                    |
+| Longest run of guards in one function   | 4, in [`pages/api/contributions.ts`](../../web/src/pages/api/contributions.ts)                                       |
+| Longest run of `await`s in one function | 3, in [`pages/api/contact.ts`](../../web/src/pages/api/contact.ts)                                                   |
+| Files that bind a dependency by hand    | 2, [`_contributions.ts`](../../web/src/pages/_contributions.ts) and [`_contact.ts`](../../web/src/pages/_contact.ts) |
+| Hand-rolled retry or timeout            | 1, the `AbortSignal.timeout` in the GitHub scraper                                                                   |
 
 Twelve guards and one timeout. That is the whole of the pain a calling convention would remove.
 
@@ -31,7 +31,7 @@ Effect is a calling convention, not a utility. A tree holding `Effect<A, E, R>` 
 
 `ui/` cannot opt out. It imports `@domain/failures/failure` in five files, and [`page-init.ts`](../../web/src/ui/utils/page-init.ts) already calls `contributionDay`, which answers `ContributionDay | Failure`. An Effect-typed domain reaches every one of those callers whether or not `ui/` is described as adopting anything. `ui/` is also the largest web layer at 26 modules, and all of it ships to the browser, where ContribKit's own JavaScript currently weighs 32,404 bytes minified across every page. Its error handling is `contributionError({ status, serverMessage })`, a lookup from status to sentence, with one fallible call in it.
 
-The app cannot follow. `app/lib` holds 101 modules against `web/src`'s 64, and Dart has no Effect. Adoption therefore tops out at 39% of the codebase, and the seam being removed inside `web/` reappears at the language boundary and stays there. [4](0004-typed-failures-instead-of-thrown-exceptions.md) already allows the two clients to differ in *mechanism* while the *concept* stays identical, so this is a cost rather than a veto. It does mean that consistency is the one thing adoption cannot buy.
+The app cannot follow. `app/lib` holds 101 modules against `web/src`'s 64, and Dart has no Effect. Adoption therefore tops out at 39% of the codebase, and the seam being removed inside `web/` reappears at the language boundary and stays there. [4](0004-typed-failures-instead-of-thrown-exceptions.md) already allows the two clients to differ in _mechanism_ while the _concept_ stays identical, so this is a cost rather than a veto. It does mean that consistency is the one thing adoption cannot buy.
 
 ## Decision
 
@@ -39,7 +39,7 @@ The web keeps the union in [`domain/failures/failure.ts`](../../web/src/domain/f
 
 Zod stays too, for a smaller reason. The two routes that validate a query string or a body use `astro/zod`, which arrives with Astro and costs nothing. Effect Schema is the one place Effect would replace a dependency rather than add one, and replacing something already paid for is a loss.
 
-*Amended 2026-09-30.* Zod now also checks what the browser reads (the `/api/contributions` body, the injected grid, the contact error body, the username cookie and `?user=`) and the scraper's Count. Server and browser both import `astro/zod`, and `zod` is not a direct dependency of `web/`: a second import path is a second Zod to keep in step with the one Astro ships, and its types drift from `astro/zod`'s. `zod/mini` would have been lighter (6.6 to 6.8 KB gzip on `/` and `/contact` against 23.4 KB for the classic Zod `astro/zod` re-exports, which does not tree-shake), and that cost is accepted on the two pages that read untrusted data. The layout's own scripts stay Zod-free, so every page that reads none pays nothing. The figures are in the [ui guide](../../web/src/ui/AGENTS.md) and the rule in [CODING_STANDARDS.md](../../CODING_STANDARDS.md). Effect Schema still loses for the same reason: it would add a dependency the tree already has.
+_Amended 2026-09-30._ Zod now also checks what the browser reads (the `/api/contributions` body, the injected grid, the contact error body, the username cookie and `?user=`) and the scraper's Count. Server and browser both import `astro/zod`, and `zod` is not a direct dependency of `web/`: a second import path is a second Zod to keep in step with the one Astro ships, and its types drift from `astro/zod`'s. `zod/mini` would have been lighter (6.6 to 6.8 KB gzip on `/` and `/contact` against 23.4 KB for the classic Zod `astro/zod` re-exports, which does not tree-shake), and that cost is accepted on the two pages that read untrusted data. The layout's own scripts stay Zod-free, so every page that reads none pays nothing. The figures are in the [ui guide](../../web/src/ui/AGENTS.md) and the rule in [CODING_STANDARDS.md](../../CODING_STANDARDS.md). Effect Schema still loses for the same reason: it would add a dependency the tree already has.
 
 This decision is cheap to reverse, which is the point of writing it down rather than arguing it again. Any one of these overturns it:
 

@@ -29,4 +29,4 @@ The rejected alternative is the one this replaces: keep local days and observe t
 - **A formatter must not convert a day.** `toLocal()` on a UTC midnight prints the day before in every zone west of UTC. The three formatters read the date's own fields, and `intl` formats a UTC `DateTime`'s own fields too.
 - **CI's UTC cannot tell `of(instant)` from `instant.toUtc()`**: they agree at offset zero. The suite is run locally under `Europe/Madrid`, `America/Los_Angeles` and `Pacific/Kiritimati` whenever `CalendarDate` or a reader of `today` changes, and in CI the docs test is what holds the line.
 - **`today` costs one conversion** wherever it meets a day, and `of` reads a UTC instant by its UTC fields, so an instant that is not the clock's has to be converted by its caller.
-- Where it bites: the rule in [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md) and the *Value objects* section of [`app/lib/domain/AGENTS.md`](../../app/lib/domain/AGENTS.md).
+- Where it bites: the rule in [`CODING_STANDARDS.md`](../../CODING_STANDARDS.md) and the _Value objects_ section of [`app/lib/domain/AGENTS.md`](../../app/lib/domain/AGENTS.md).

@@ -37,15 +37,15 @@ The customizer offers palette, shape, **size** and background pickers: **Cell Si
 
 `ContributionStatsService.compute(calendar)` derives a `ContributionStats` value object from the calendar, all pure, no I/O:
 
-| Stat | How it's computed |
-|------|-------------------|
-| `currentStreak` / `longestStreak` | consecutive **active** days: `level != none`, never `count > 0`, so a day GitHub coloured but whose Count did not parse keeps the run alive |
-| `bestDayCount` / `bestDayDate` | the single highest-Count day: **both `null` together** whenever any active day has an unknown Count, because the highest Count *seen* is only a lower bound |
-| `totalDaysActive` | active days, on the same Contribution Level rule |
-| `weeklyAverage` | `totalContributions / weekCount`, and `null` whenever the total is |
-| `bestMonthContributions` / `bestMonth` | month with the highest summed Count, `null` on the same unknown-Count rule |
+| Stat                                   | How it's computed                                                                                                                                           |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `currentStreak` / `longestStreak`      | consecutive **active** days: `level != none`, never `count > 0`, so a day GitHub coloured but whose Count did not parse keeps the run alive                 |
+| `bestDayCount` / `bestDayDate`         | the single highest-Count day: **both `null` together** whenever any active day has an unknown Count, because the highest Count _seen_ is only a lower bound |
+| `totalDaysActive`                      | active days, on the same Contribution Level rule                                                                                                            |
+| `weeklyAverage`                        | `totalContributions / weekCount`, and `null` whenever the total is                                                                                          |
+| `bestMonthContributions` / `bestMonth` | month with the highest summed Count, `null` on the same unknown-Count rule                                                                                  |
 
-Every figure derived from Counts is nullable, and `null` means *not knowable* rather than zero
+Every figure derived from Counts is nullable, and `null` means _not knowable_ rather than zero
 ([ADR 0019](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0019-an-unknown-count-is-null-in-both-clients.md)). Only the two streaks and
 `totalDaysActive` stay non-nullable: they count days, which the Contribution Level answers alone. `bestMonth` names
 a month by summed Count, so it is nulled by the same rule as everything else derived from one.
@@ -56,10 +56,10 @@ total.
 
 Three repositories implement the `ExportRepository` interface, each producing a different artifact for the system share sheet:
 
-| Repository | Output |
-|------------|--------|
-| `png_export_repository_impl` | PNG raster |
-| `svg_export_repository_impl` | SVG vector |
+| Repository                        | Output                 |
+| --------------------------------- | ---------------------- |
+| `png_export_repository_impl`      | PNG raster             |
+| `svg_export_repository_impl`      | SVG vector             |
 | `markdown_export_repository_impl` | Markdown embed snippet |
 
 ### State & dependency injection
@@ -84,14 +84,14 @@ The chain is **repository → use case → notifier**, the same inward dependenc
 
 ### Why Riverpod
 
-| Reason | What it buys |
-|--------|-----------------|
-| **Compile-time DI** | Providers are generated and statically typed: no runtime service locator, no `GetIt`-style string/type registry that can fail at runtime. |
-| **Enforces the dependency direction** | The composition root is the *only* file that touches both `infrastructure/` and `application/`. Everywhere else consumes providers, so the inward-pointing layering can't be accidentally violated. |
-| **No global singletons** | Repositories and use cases are scoped to the `ProviderContainer`, not module-level globals, so lifecycle and disposal are explicit. |
-| **Reactive by default** | `ref.watch` rebuilds dependents automatically; derived providers (e.g. `palettes` watching `paletteRepository`) recompute when their inputs change. |
-| **Testable** | Any provider can be swapped with `overrideWith` in tests, so notifiers run against fake repositories with no Flutter or network involved, matching the web's "domain knows nothing" testing story. |
-| **Code generation** | `@riverpod` removes the boilerplate of hand-written `Provider`/`StateNotifierProvider` declarations and keeps provider names/types in sync. |
+| Reason                                | What it buys                                                                                                                                                                                        |
+| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Compile-time DI**                   | Providers are generated and statically typed: no runtime service locator, no `GetIt`-style string/type registry that can fail at runtime.                                                           |
+| **Enforces the dependency direction** | The composition root is the _only_ file that touches both `infrastructure/` and `application/`. Everywhere else consumes providers, so the inward-pointing layering can't be accidentally violated. |
+| **No global singletons**              | Repositories and use cases are scoped to the `ProviderContainer`, not module-level globals, so lifecycle and disposal are explicit.                                                                 |
+| **Reactive by default**               | `ref.watch` rebuilds dependents automatically; derived providers (e.g. `palettes` watching `paletteRepository`) recompute when their inputs change.                                                 |
+| **Testable**                          | Any provider can be swapped with `overrideWith` in tests, so notifiers run against fake repositories with no Flutter or network involved, matching the web's "domain knows nothing" testing story.  |
+| **Code generation**                   | `@riverpod` removes the boilerplate of hand-written `Provider`/`StateNotifierProvider` declarations and keeps provider names/types in sync.                                                         |
 
 ---
 
@@ -174,19 +174,19 @@ sequenceDiagram
 
 The cache entry is keyed by the lowercased Username and the Year, and stamped with the instant it was written:
 
-| Entry | Fresh for | Then |
-|-------|-----------|------|
-| written while its Year was still under way | one hour | fetched again from GitHub |
-| written after its Year ended | ever | never fetched again on its own: a finished Year cannot change. Refresh clears it, and so does a new box name ([ADR 0014](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0014-cached-calendars-are-versioned.md)) |
-| unreadable: corrupt, or a shape the code no longer reads | never | treated as absent, and fetched |
+| Entry                                                    | Fresh for | Then                                                                                                                                                                                                                       |
+| -------------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| written while its Year was still under way               | one hour  | fetched again from GitHub                                                                                                                                                                                                  |
+| written after its Year ended                             | ever      | never fetched again on its own: a finished Year cannot change. Refresh clears it, and so does a new box name ([ADR 0014](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0014-cached-calendars-are-versioned.md)) |
+| unreadable: corrupt, or a shape the code no longer reads | never     | treated as absent, and fetched                                                                                                                                                                                             |
 
-**There is no stale fallback.** A stale entry is not shown when GitHub cannot be reached: offline, the Viewer shows a fresh entry or a finished Year it already has, and for anything else *Could not reach the server* and a Retry button, though the stale entry is still on disk. **A newer request wins**: each fetch takes a generation number, and an answer that arrives after a newer fetch started is dropped, so picking Years quickly never paints an older one last.
+**There is no stale fallback.** A stale entry is not shown when GitHub cannot be reached: offline, the Viewer shows a fresh entry or a finished Year it already has, and for anything else _Could not reach the server_ and a Retry button, though the stale entry is still on disk. **A newer request wins**: each fetch takes a generation number, and an answer that arrives after a newer fetch started is dropped, so picking Years quickly never paints an older one last.
 
 ### Refreshing
 
 The refresh button beside the calendar runs `refreshContributions`. It first runs `InvalidateContributionCache`, which deletes **every cached Year for that Username**, not just the one on screen, then fetches the Year on screen, as `source: refresh`. A `CacheFailure` while deleting is reported as a Diagnostic Report and the fetch goes ahead anyway, so a cache that cannot be cleared never stops fresh data arriving.
 
-**Offline, a refresh loses data.** The entries are deleted before the request that would replace them, so a refresh with no network clears every Year of that Username, finished ones included, and then fails with *Could not reach the server*; switching to another Year fails the same way until the network is back.
+**Offline, a refresh loses data.** The entries are deleted before the request that would replace them, so a refresh with no network clears every Year of that Username, finished ones included, and then fails with _Could not reach the server_; switching to another Year fails the same way until the network is back.
 
 ### Keeping the Home Screen Widget current
 
@@ -230,10 +230,10 @@ The isolate builds `GitHubContributionRepository`, `HiveSettingsRepository` and 
 
 Android only: there is no iOS widget.
 
-| Size | Provider | Shows |
-|------|----------|-------|
-| Small (80×40dp) | `ContribKitSmallWidgetProvider` | Streak counter |
-| Medium (250×110dp) | `ContribKitWidgetProvider` | Username, streak badge, grid image and year total; the grid image carries a content description for TalkBack, `Contribution calendar for <username>: <total>` |
+| Size               | Provider                        | Shows                                                                                                                                                         |
+| ------------------ | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Small (80×40dp)    | `ContribKitSmallWidgetProvider` | Streak counter                                                                                                                                                |
+| Medium (250×110dp) | `ContribKitWidgetProvider`      | Username, streak badge, grid image and year total; the grid image carries a content description for TalkBack, `Contribution calendar for <username>: <total>` |
 
 Widgets are driven by [`home_screen_widget_service.dart`](https://github.com/fbuireu/contribKit/blob/main/app/lib/ui/features/home_screen_widget/home_screen_widget_service.dart): the Viewer rewrites them after every fetch and every Palette or Cell Shape change, and WorkManager refreshes them once a day in the background ([above](#keeping-the-home-screen-widget-current)).
 
@@ -255,7 +255,7 @@ The message is posted to [`POST /api/contact`](API-Reference) on `contribkit.app
 
 `ContactMessage` validates before anything is sent, so a bad address or a message under ten characters is refused on the device rather than by the server. Its length limits are the same numbers the web's own value object declares, and the documentation-consistency test diffs the two.
 
-The endpoint has a limit of its own, five messages a minute per address, and a send over it is answered `429` with `Retry-After: 60`. The sheet words that as *Too many messages sent. Try again after 14:32.*, through `FailureMessage.ofContact`: the request never reached GitHub, so it does not say GitHub's rate limit was hit, which is what the Viewer says for a `429` from GitHub.
+The endpoint has a limit of its own, five messages a minute per address, and a send over it is answered `429` with `Retry-After: 60`. The sheet words that as _Too many messages sent. Try again after 14:32._, through `FailureMessage.ofContact`: the request never reached GitHub, so it does not say GitHub's rate limit was hit, which is what the Viewer says for a `429` from GitHub.
 
 Opening the sheet records `UsageEvent.contactOpened`, and sending records `contactMessageSent` with an outcome of `sent` or `failed`: a name from a fixed list and an outcome from another, so no part of the message is ever Telemetry. The Privacy sheet names this sheet as the one exception to "ContribKit never sends anything you type".
 
@@ -263,25 +263,25 @@ Opening the sheet records `UsageEvent.contactOpened`, and sending records `conta
 
 Usage Events are off until a person turns them on in the Privacy sheet ([ADR 0028](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0028-telemetry-consent-is-asked-twice-and-answered-asymmetrically.md)). Each one is a name from this list plus the properties beside it, every one drawn from a closed set: an enum's name, a Palette key, a store product id, a Year, a boolean. `UsageEvent` in `domain/value_objects/` has one constructor per row and none of them takes a string, which is what keeps the username, anything typed and the calendar out ([ADR 0027](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0027-the-app-sends-telemetry-through-two-ports-with-no-failure-channel.md)).
 
-| Event | Properties | Recorded when |
-|-------|------------|---------------|
-| `calendarViewed` | `year`, `source` (`restored` / `typed` / `suggestion` / `year` / `refresh` / `retry`), `fromCache` | a Contribution Calendar arrives in the Viewer |
-| `calendarRequestFailed` | `source`, `reason` (`network` / `notFound` / `rateLimited` / `parse` / `cache` / `unexpected`) | a request for one fails |
-| `yearChosen` | `year` | a Year pill is tapped |
-| `customizerOpened` | none | the Customizer sheet opens |
-| `paletteChosen` | `palette` (the Palette key) | a Palette is picked |
-| `cellShapeChosen` | `cellShape` | a Cell Shape is picked |
-| `cellSizeChosen` | `cellSize` | a Cell Size is picked |
-| `backgroundChosen` | `background` (the Background Preset) | a Background Preset is picked |
-| `exportOpened` | none | the Export sheet opens |
-| `exportShared` | `format` (`png` / `svg` / `markdown`), `delivery` (`share` / `clipboard`) | an Export reaches the clipboard, or leaves through the share sheet; a dismissed sheet records nothing |
-| `exportFailed` | `format` | an Export fails to render or to deliver |
-| `tipJarOpened` | none | the Tip Jar opens |
-| `tipGiven` · `tipCancelled` · `tipFailed` | `product` (the store's Tip Product id) | the store answers a Tip; declared on Google Play as purchase history ([ADR 0028](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0028-telemetry-consent-is-asked-twice-and-answered-asymmetrically.md)) |
-| `contactOpened` | none | the Contact sheet opens |
-| `contactMessageSent` | `outcome` (`sent` / `failed`) | a Contact Message is sent or refused |
-| `privacyOpened` | none | the Privacy sheet opens |
-| `themeChanged` | `mode` (`light` / `dark`) | the theme toggle is tapped |
+| Event                                     | Properties                                                                                         | Recorded when                                                                                                                                                                                                    |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calendarViewed`                          | `year`, `source` (`restored` / `typed` / `suggestion` / `year` / `refresh` / `retry`), `fromCache` | a Contribution Calendar arrives in the Viewer                                                                                                                                                                    |
+| `calendarRequestFailed`                   | `source`, `reason` (`network` / `notFound` / `rateLimited` / `parse` / `cache` / `unexpected`)     | a request for one fails                                                                                                                                                                                          |
+| `yearChosen`                              | `year`                                                                                             | a Year pill is tapped                                                                                                                                                                                            |
+| `customizerOpened`                        | none                                                                                               | the Customizer sheet opens                                                                                                                                                                                       |
+| `paletteChosen`                           | `palette` (the Palette key)                                                                        | a Palette is picked                                                                                                                                                                                              |
+| `cellShapeChosen`                         | `cellShape`                                                                                        | a Cell Shape is picked                                                                                                                                                                                           |
+| `cellSizeChosen`                          | `cellSize`                                                                                         | a Cell Size is picked                                                                                                                                                                                            |
+| `backgroundChosen`                        | `background` (the Background Preset)                                                               | a Background Preset is picked                                                                                                                                                                                    |
+| `exportOpened`                            | none                                                                                               | the Export sheet opens                                                                                                                                                                                           |
+| `exportShared`                            | `format` (`png` / `svg` / `markdown`), `delivery` (`share` / `clipboard`)                          | an Export reaches the clipboard, or leaves through the share sheet; a dismissed sheet records nothing                                                                                                            |
+| `exportFailed`                            | `format`                                                                                           | an Export fails to render or to deliver                                                                                                                                                                          |
+| `tipJarOpened`                            | none                                                                                               | the Tip Jar opens                                                                                                                                                                                                |
+| `tipGiven` · `tipCancelled` · `tipFailed` | `product` (the store's Tip Product id)                                                             | the store answers a Tip; declared on Google Play as purchase history ([ADR 0028](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0028-telemetry-consent-is-asked-twice-and-answered-asymmetrically.md)) |
+| `contactOpened`                           | none                                                                                               | the Contact sheet opens                                                                                                                                                                                          |
+| `contactMessageSent`                      | `outcome` (`sent` / `failed`)                                                                      | a Contact Message is sent or refused                                                                                                                                                                             |
+| `privacyOpened`                           | none                                                                                               | the Privacy sheet opens                                                                                                                                                                                          |
+| `themeChanged`                            | `mode` (`light` / `dark`)                                                                          | the theme toggle is tapped                                                                                                                                                                                       |
 
 ## Development
 
@@ -335,18 +335,18 @@ The run is sequential, and nothing in it is left to a person once it starts:
 
 The `track` input picks the GitHub Environment, and its secrets fill the `dart-defines.json` CI writes before building. Neither of the two local files, `dart-defines.json` and `dart-defines.prod.json`, is committed: [`app/.gitignore`](https://github.com/fbuireu/contribKit/blob/main/app/.gitignore) lists `dart-defines*.json` under its secrets heading. CI never reads them either: the `deliver` job writes a `dart-defines.json` of its own, with these keys, and passes it to `--dart-define-from-file`:
 
-| Key | In CI | What reads it |
-|-----|-------|---------------|
-| `REVENUECAT_KEY` | the Environment's secret: production's key, or the RevenueCat sandbox's | the Tip Jar; empty, it renders as unavailable |
-| `SENTRY_DSN` | the Environment's secret | Diagnostic Reports; empty, none is sent |
-| `POSTHOG_PROJECT_TOKEN` | the Environment's secret | Usage Events; empty, none is sent |
-| `TELEMETRY_ENVIRONMENT` | `production` for the production track, `development` otherwise | the environment Sentry files a Diagnostic Report under; `development` when absent |
-| `APP_RELEASE` | `contribkit@<version>` | the release Sentry files a report under, which is how it finds the uploaded symbols |
-| `POSTHOG_HOST` | not written | the PostHog host; absent, the EU one |
+| Key                     | In CI                                                                   | What reads it                                                                       |
+| ----------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `REVENUECAT_KEY`        | the Environment's secret: production's key, or the RevenueCat sandbox's | the Tip Jar; empty, it renders as unavailable                                       |
+| `SENTRY_DSN`            | the Environment's secret                                                | Diagnostic Reports; empty, none is sent                                             |
+| `POSTHOG_PROJECT_TOKEN` | the Environment's secret                                                | Usage Events; empty, none is sent                                                   |
+| `TELEMETRY_ENVIRONMENT` | `production` for the production track, `development` otherwise          | the environment Sentry files a Diagnostic Report under; `development` when absent   |
+| `APP_RELEASE`           | `contribkit@<version>`                                                  | the release Sentry files a report under, which is how it finds the uploaded symbols |
+| `POSTHOG_HOST`          | not written                                                             | the PostHog host; absent, the EU one                                                |
 
-| `track` input | GitHub Environment | Target |
-|---------------|--------------------|--------|
-| `production` | `app-production` | Play production track |
-| anything else | `app-development` | Chosen Play track + RevenueCat sandbox |
+| `track` input | GitHub Environment | Target                                 |
+| ------------- | ------------------ | -------------------------------------- |
+| `production`  | `app-production`   | Play production track                  |
+| anything else | `app-development`  | Chosen Play track + RevenueCat sandbox |
 
 **When `deliver` fails**, on a secret that is set but wrong or on Play's side (an unset one stops the run at the first step, before the tag), the tag and the GitHub release already exist and nothing reached Play, so a new dispatch finds nothing to release. Fix the cause and re-run the failed job on the same run. **[CI/CD](CI-CD)** has the full delivery flow, every secret it reads, and that recovery in detail.

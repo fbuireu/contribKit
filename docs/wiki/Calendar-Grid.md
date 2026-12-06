@@ -28,11 +28,11 @@ start = (year-01-01) shifted back by getWeekday(year-01-01) days
 
 From `start`, it walks forward exactly `weeksFor(year) × DAYS_PER_WEEK` days, producing one `ContributionDay` per cell. Date math is pure ISO-string arithmetic in `web/src/domain/services/dates.ts`:
 
-| Helper | Behavior |
-|--------|----------|
-| `getWeekday(iso)` | `0`–`6` (Sun–Sat) via `Date.getDay()` |
-| `addDays({ iso, days })` | shifts an ISO date by N days |
-| `toIsoDate(date)` | `YYYY-MM-DD` from the **local** calendar fields |
+| Helper                   | Behavior                                        |
+| ------------------------ | ----------------------------------------------- |
+| `getWeekday(iso)`        | `0`–`6` (Sun–Sat) via `Date.getDay()`           |
+| `addDays({ iso, days })` | shifts an ISO date by N days                    |
+| `toIsoDate(date)`        | `YYYY-MM-DD` from the **local** calendar fields |
 
 The helpers that construct a date (`getWeekday` and `addDays`) do it at **`T12:00:00`** (local noon) rather than midnight; `toIsoDate` builds no `Date` at all, it formats one out of its local calendar fields. Anchoring at noon avoids off-by-one errors where a DST transition or timezone offset would otherwise push a midnight timestamp into the previous/next day.
 

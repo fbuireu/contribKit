@@ -10,7 +10,7 @@ Accepted. Recorded late: the rule has been in force since the first commit and w
 
 Every explanation in this project has to live somewhere. The usual answer is a comment beside the code, and the usual result is that the comment and the code drift, because nothing compares them and a stale comment costs nothing to leave behind.
 
-The alternative is to put the reasoning in documents and hold those documents to a check. That only works if the code is genuinely comment-free. A codebase that is *mostly* comment-free gets the worst of both: the reader does not know whether the absence of a comment means "nothing to say" or "the explanation is elsewhere", so they stop looking for the elsewhere.
+The alternative is to put the reasoning in documents and hold those documents to a check. That only works if the code is genuinely comment-free. A codebase that is _mostly_ comment-free gets the worst of both: the reader does not know whether the absence of a comment means "nothing to say" or "the explanation is elsewhere", so they stop looking for the elsewhere.
 
 Doc comments complicate this. `///` in Dart and JSDoc in TypeScript are normally good practice, and both are a partial answer to the same problem. But they are the wedge: once one file has them the rule becomes "comments are fine if they are the right kind", which is not a rule a test can hold.
 

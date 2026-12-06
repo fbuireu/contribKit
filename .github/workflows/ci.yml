@@ -41,8 +41,8 @@ jobs:
         env:
           BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
-          APP_PATHS: '^(app/|[.]github/workflows/(ci|_ci-app|release-app)[.]yml$)'
-          WEB_PATHS: '^(web/|shared/|scripts/|docs/|[^/]+[.]md$|package[.]json$|pnpm-workspace[.]yaml$|pnpm-lock[.]yaml$|lefthook[.]yml$|[.]nvmrc$|[.]github/)'
+          APP_PATHS: "^(app/|[.]github/workflows/(ci|_ci-app|release-app)[.]yml$)"
+          WEB_PATHS: "^(web/|shared/|scripts/|docs/|[^/]+[.]md$|package[.]json$|pnpm-workspace[.]yaml$|pnpm-lock[.]yaml$|lefthook[.]yml$|[.]nvmrc$|[.]github/)"
         run: |
           if [ -z "$BASE_SHA" ] || ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
             echo 'app=true' >> "$GITHUB_OUTPUT"
@@ -269,7 +269,7 @@ jobs:
     permissions:
       pull-requests: write
     env:
-      PREVIEW_MARKER: '<!-- preview-deployment -->'
+      PREVIEW_MARKER: "<!-- preview-deployment -->"
       PREVIEW_URL: https://pr-${{ github.event.pull_request.number }}-contribkit-development.fbuireu.workers.dev
     steps:
       - name: Find existing comment
@@ -346,7 +346,7 @@ jobs:
     permissions:
       pull-requests: write
     env:
-      MARKER: '<!-- cross-package -->'
+      MARKER: "<!-- cross-package -->"
     steps:
       - name: Find existing comment
         uses: peter-evans/find-comment@b30e6a3c0ed37e7c023ccd3f1db5c6c0b0c23aad # v4.0.0

@@ -4,13 +4,13 @@ ContribKit never touches the GitHub API. It reads the **public** contributions p
 
 This page follows each thing the web does from the request that starts it to what the visitor sees, failures included. The app's flows are on **[Mobile App](Mobile-App)**, and the pipeline that ships both is **[CI/CD](CI-CD)**.
 
-| Route | Started by | Answers | Grid | `Cache-Control` on success |
-|-------|------------|---------|------|----------------------------|
-| `GET /` | a visit, a shared link with `?user=` and `?year=` | the landing page, server-rendered, then [`page-init`](#hydrating-it-page-init) | the Year's, `buildGridFromApi` | `private`, an hour, and only when the visitor asked for someone |
-| `GET /api/contributions` | a search on the landing page, or anyone's code | JSON: the raw Contribution Days and the Total Contributions | none: the client builds it | `public`, an hour, revalidated for a day |
-| `GET /user/:username.svg` | an `<img>`, a README Embed through GitHub's Camo proxy | an SVG | the Rolling Window, `buildRollingGrid` | `public`, an hour, revalidated for a day |
-| `POST /api/contact` | the `/contact` form, or the app's Contact sheet | `202` and an email to the maintainer | none | `no-store`, always |
-| `GET /api/health` | a person checking a deploy | which variables and bindings the Worker has, never their values | none | `no-store` |
+| Route                     | Started by                                             | Answers                                                                        | Grid                                   | `Cache-Control` on success                                      |
+| ------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------ | -------------------------------------- | --------------------------------------------------------------- |
+| `GET /`                   | a visit, a shared link with `?user=` and `?year=`      | the landing page, server-rendered, then [`page-init`](#hydrating-it-page-init) | the Year's, `buildGridFromApi`         | `private`, an hour, and only when the visitor asked for someone |
+| `GET /api/contributions`  | a search on the landing page, or anyone's code         | JSON: the raw Contribution Days and the Total Contributions                    | none: the client builds it             | `public`, an hour, revalidated for a day                        |
+| `GET /user/:username.svg` | an `<img>`, a README Embed through GitHub's Camo proxy | an SVG                                                                         | the Rolling Window, `buildRollingGrid` | `public`, an hour, revalidated for a day                        |
+| `POST /api/contact`       | the `/contact` form, or the app's Contact sheet        | `202` and an email to the maintainer                                           | none                                   | `no-store`, always                                              |
+| `GET /api/health`         | a person checking a deploy                             | which variables and bindings the Worker has, never their values                | none                                   | `no-store`                                                      |
 
 ---
 
@@ -78,16 +78,16 @@ sequenceDiagram
     Page-->>Visitor: HTML with window.__INITIAL_DAYS__, Cache-Control from cacheControlFor
 ```
 
-**Whose calendar.** `resolveViewerIdentity` takes, in order: `?user=`, trimmed and cut at 40 characters, even when it is not a valid Username, because the visitor asked for it and should be told why it failed; then the `ck_user` cookie, but only when it parses as a Username, so a stale or tampered cookie is ignored rather than reported; then the first Suggested Username, which counts as *not explicit*. **Which Year.** `?year=` when it is an integer from 2005 to this year, and this year otherwise, without an error: a bad `?year=` in a shared link still shows a calendar. There is no Rolling Window on the landing page, so the year select offers Years only.
+**Whose calendar.** `resolveViewerIdentity` takes, in order: `?user=`, trimmed and cut at 40 characters, even when it is not a valid Username, because the visitor asked for it and should be told why it failed; then the `ck_user` cookie, but only when it parses as a Username, so a stale or tampered cookie is ignored rather than reported; then the first Suggested Username, which counts as _not explicit_. **Which Year.** `?year=` when it is an integer from 2005 to this year, and this year otherwise, without an error: a bad `?year=` in a shared link still shows a calendar. There is no Rolling Window on the landing page, so the year select offers Years only.
 
 **What the visitor sees** is one of three states, and the cache header follows them:
 
-| Asked for someone? | GitHub answered? | State | Grid | Hero | `Cache-Control` |
-|--------------------|------------------|-------|------|------|-----------------|
-| yes | yes | `Loaded` | their days for the Year | their Contribution Stats | `private, max-age=3600, stale-while-revalidate=86400` |
-| yes | no, or the Username was invalid | `Empty` | an empty grid for the Year | unknown stats, and the reason under the search box (*username not found, check it and try again*, *invalid username*, *too many requests, try again in a moment*…) | `private, no-store` |
-| no | yes | `Loaded` | the Suggested Username's days | its Contribution Stats | `private, no-store` |
-| no | no | `Placeholder` | a seeded, invented grid from `generateData` | stats of that grid, no error | `private, no-store` |
+| Asked for someone? | GitHub answered?                | State         | Grid                                        | Hero                                                                                                                                                               | `Cache-Control`                                       |
+| ------------------ | ------------------------------- | ------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| yes                | yes                             | `Loaded`      | their days for the Year                     | their Contribution Stats                                                                                                                                           | `private, max-age=3600, stale-while-revalidate=86400` |
+| yes                | no, or the Username was invalid | `Empty`       | an empty grid for the Year                  | unknown stats, and the reason under the search box (_username not found, check it and try again_, _invalid username_, _too many requests, try again in a moment_…) | `private, no-store`                                   |
+| no                 | yes                             | `Loaded`      | the Suggested Username's days               | its Contribution Stats                                                                                                                                             | `private, no-store`                                   |
+| no                 | no                              | `Placeholder` | a seeded, invented grid from `generateData` | stats of that grid, no error                                                                                                                                       | `private, no-store`                                   |
 
 **Why `private` either way.** The page can depend on a cookie, so no shared cache may store one visitor's page for another; it is cacheable at all, for an hour in the visitor's own browser, only when the visitor named someone and the calendar loaded. A failure on `/` is logged like a route's when it is a 5xx (`endpoint: page`); a 404 or a 429 is not. Anything that throws while rendering is answered by `500.astro`.
 
@@ -253,7 +253,7 @@ sequenceDiagram
 
 - **The missing binding is the one throw.** `cloudflareContactMessageRepository` returns a `Delivery` failure when Email Routing refuses a send, but throws when `CONTACT_EMAIL` is not bound at all, because that is a broken deployment rather than a refused message. The route's own boundary catches it, logs it and answers `500 {"error":"Something went wrong. Please try again."}`, `no-store`. `/api/health` reports whether the binding is present.
 - **Nothing about the message is logged.** A 502 writes one line with the failure's kind, status and Email Routing's reason, and a 500 the thrown error; never the name, the address or the text.
-- **The form tells a refusal from silence.** A 2xx clears the form and says the message is on its way; any other answer points at the field the body names, or shows its `error`, and records the Usage Event outcome `rejected`, a 502 included; a request that never answers shows *could not send your message, try again in a moment* and records `failed`.
+- **The form tells a refusal from silence.** A 2xx clears the form and says the message is on its way; any other answer points at the field the body names, or shows its `error`, and records the Usage Event outcome `rejected`, a 502 included; a request that never answers shows _could not send your message, try again in a moment_ and records `failed`.
 - **Every answer is `no-store`**, the `202` included.
 
 ---
@@ -298,13 +298,17 @@ Every function on a request's path that can fail returns `T | Failure` rather th
 
 ```ts
 type Failure =
-  | { kind: "NotFound"; username: Username }
-  | { kind: "InvalidInput"; field: "username" | "year" | "color" | "date" | "name" | "email" | "message"; message: string }
-  | { kind: "Network"; message: string }
-  | { kind: "Upstream"; message: string }
-  | { kind: "Parse"; message: string }
-  | { kind: "RateLimited"; message: string; retryAfterSeconds: number | null }
-  | { kind: "Delivery"; message: string };
+	| { kind: "NotFound"; username: Username }
+	| {
+			kind: "InvalidInput";
+			field: "username" | "year" | "color" | "date" | "name" | "email" | "message";
+			message: string;
+	  }
+	| { kind: "Network"; message: string }
+	| { kind: "Upstream"; message: string }
+	| { kind: "Parse"; message: string }
+	| { kind: "RateLimited"; message: string; retryAfterSeconds: number | null }
+	| { kind: "Delivery"; message: string };
 ```
 
 `username` is the `Username` value object, a branded string that only `parseUsername` hands out, and every field is `readonly` in the source, [`domain/failures/failure.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/domain/failures/failure.ts).
@@ -313,15 +317,15 @@ type Failure =
 
 At the HTTP boundary, `statusFor` and `messageFor` (in [`application/http/failure-http.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/application/http/failure-http.ts)) map a `Failure` to a status code and a user-facing message, and `errorBodyFor` builds the JSON error body from them: the message as `error`, the failure's `kind`, and the `field` of an `InvalidInput`. This is the **only** place that mapping lives:
 
-| Failure | Typical cause | `statusFor` | `messageFor` |
-|---------|---------------|-------------|--------------|
-| `InvalidInput` | malformed username or year | `400` | the failure's `message` |
-| `NotFound` | GitHub returned 404 for the user | `404` | `"User not found"` |
-| `Network` | GitHub unreachable or too slow | `502` | `"Could not reach GitHub"` |
-| `Upstream` | GitHub answered with a status other than 200, 404 and 429 | `502` | the failure's `message` |
-| `Parse` | HTML structure changed, no Contribution Days found | `502` | the failure's `message` |
-| `RateLimited` | GitHub answered `429` | `429` | the failure's `message` |
-| `Delivery` | Email Routing refused a Contact Message | `502` | `"Could not send your message"` |
+| Failure        | Typical cause                                             | `statusFor` | `messageFor`                    |
+| -------------- | --------------------------------------------------------- | ----------- | ------------------------------- |
+| `InvalidInput` | malformed username or year                                | `400`       | the failure's `message`         |
+| `NotFound`     | GitHub returned 404 for the user                          | `404`       | `"User not found"`              |
+| `Network`      | GitHub unreachable or too slow                            | `502`       | `"Could not reach GitHub"`      |
+| `Upstream`     | GitHub answered with a status other than 200, 404 and 429 | `502`       | the failure's `message`         |
+| `Parse`        | HTML structure changed, no Contribution Days found        | `502`       | the failure's `message`         |
+| `RateLimited`  | GitHub answered `429`                                     | `429`       | the failure's `message`         |
+| `Delivery`     | Email Routing refused a Contact Message                   | `502`       | `"Could not send your message"` |
 
 A `RateLimited` also emits a `Retry-After`, through `retryAfterHeader`: the figure GitHub named, in whichever of the two RFC forms it used, and no header at all when it named none.
 

@@ -22,7 +22,7 @@ Side-by-side installation was never a goal either. There is one `applicationId`,
 
 Locally that is `flutter run --dart-define-from-file=dart-defines.json` for the sandbox and `dart-defines.prod.json` for production. In CI it is the `track` input to [`release-app.yml`](../../.github/workflows/release-app.yml), which selects the GitHub Environment whose `REVENUECAT_KEY` secret is written into `dart-defines.json` at build time.
 
-The rejected alternative is the Flutter convention. It was rejected because a flavour dimension exists to vary the *build*, and nothing about this build varies. Adding one would put a Gradle block, a second signing path and an extra argument on every command in front of a single string that `String.fromEnvironment` already delivers.
+The rejected alternative is the Flutter convention. It was rejected because a flavour dimension exists to vary the _build_, and nothing about this build varies. Adding one would put a Gradle block, a second signing path and an extra argument on every command in front of a single string that `String.fromEnvironment` already delivers.
 
 ## Consequences
 

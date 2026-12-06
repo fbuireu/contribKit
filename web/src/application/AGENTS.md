@@ -12,10 +12,10 @@ same with `deliver`: the arrow keeps the reference attached to its object, and a
 
 ## The use cases
 
-| Function | Returns | Notes |
-| --- | --- | --- |
-| `loadInitialContributions(load)({ username, year?, thisYear })` | `LoadContributionsResult` | Validates, chooses the Year, loads and builds the grid covering it. `thisYear` is the UTC year the page read off the clock. |
-| `sendContactMessage(deliver)({ name?, email, body })` | `ContactMessage \| Failure` | Parses, then delivers. **An `InvalidInput` short-circuits before `deliver` is called**, asserted in the test. It echoes the message back on success, the way `fetchCalendar` returns the calendar. |
+| Function                                                        | Returns                     | Notes                                                                                                                                                                                              |
+| --------------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `loadInitialContributions(load)({ username, year?, thisYear })` | `LoadContributionsResult`   | Validates, chooses the Year, loads and builds the grid covering it. `thisYear` is the UTC year the page read off the clock.                                                                        |
+| `sendContactMessage(deliver)({ name?, email, body })`           | `ContactMessage \| Failure` | Parses, then delivers. **An `InvalidInput` short-circuits before `deliver` is called**, asserted in the test. It echoes the message back on success, the way `fetchCalendar` returns the calendar. |
 
 [`resolve-initial-view.ts`](./use-cases/resolve-initial-view.ts) sits alongside them and is not a use case in the curried sense: it takes no
 dependencies. It holds the landing page's request policy: `resolveViewerIdentity` (username precedence and whether
@@ -72,15 +72,15 @@ field name), `errorBodyFor` (the JSON error body: `error` from `messageFor`, `ki
 `field` of an `InvalidInput`), `retryAfterHeader`, and `reasonFor` (the log's wording, which for a `Network` or a
 `Delivery` is the platform's own).
 
-| Kind | Status | Message |
-| --- | --- | --- |
-| `NotFound` | 404 | the literal `"User not found"` |
-| `InvalidInput` | 400 | `failure.message` |
-| `Network` | 502 | the literal `"Could not reach GitHub"` |
-| `Upstream` | 502 | `failure.message` |
-| `Parse` | 502 | `failure.message` |
-| `RateLimited` | 429 | `failure.message` |
-| `Delivery` | 502 | the literal `"Could not send your message"` |
+| Kind           | Status | Message                                     |
+| -------------- | ------ | ------------------------------------------- |
+| `NotFound`     | 404    | the literal `"User not found"`              |
+| `InvalidInput` | 400    | `failure.message`                           |
+| `Network`      | 502    | the literal `"Could not reach GitHub"`      |
+| `Upstream`     | 502    | `failure.message`                           |
+| `Parse`        | 502    | `failure.message`                           |
+| `RateLimited`  | 429    | `failure.message`                           |
+| `Delivery`     | 502    | the literal `"Could not send your message"` |
 
 - **`STATUS_BY_KIND` is typed `Record<Failure["kind"], number>`**, so adding a kind to the union is a compile error
   here until it is mapped ([ADR 0031](../../../docs/adr/0031-the-web-keeps-its-hand-written-failure-union-instead-of-effect.md)).
@@ -100,7 +100,7 @@ Five constants, `CACHEABLE_ANSWER` and `NOT_CACHEABLE` and their `private` pair,
 the visitor's cookie and a shared cache must never serve one visitor's calendar to another. The
 [pages guide](../pages/AGENTS.md) has the policy route by route, and why the SVG endpoint is where it bites.
 
-It sits beside `failure-http.ts` and not inside it: a cache policy is a property of the *answer*, not a mapping
+It sits beside `failure-http.ts` and not inside it: a cache policy is a property of the _answer_, not a mapping
 from a `Failure`, and several sites that need `NOT_CACHEABLE` (`/api/health`, a Zod shape rejection, a route's
 `catch`) never produce a `Failure` at all.
 

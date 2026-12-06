@@ -7,7 +7,7 @@ that one fact. Read this before your first pull request; it will save you a reje
 If you want the shape of the codebase, that is [AGENTS.md](../AGENTS.md) and the nested guides it links, and
 [ARCHITECTURE.md](../ARCHITECTURE.md) for the big picture. If you want how code here is written, and what a review
 holds a diff to, that is [CODING_STANDARDS.md](../CODING_STANDARDS.md). If you want the vocabulary, that is
-[GLOSSARY.md](../GLOSSARY.md). If you want the *why*, that is [docs/adr/](../docs/adr/).
+[GLOSSARY.md](../GLOSSARY.md). If you want the _why_, that is [docs/adr/](../docs/adr/).
 
 ## Code of Conduct
 
@@ -56,7 +56,7 @@ included, so the documents are where the explanation lives
 user-facing documentation is the [wiki](../docs/wiki/), edited **in this repository** and published by
 [`sync-wiki.yml`](./workflows/sync-wiki.yml) on every push touching it, so an edit made in the wiki UI is
 overwritten on the next sync. The agent-facing guides (`AGENTS.md` and friends) and `CODING_STANDARDS.md` are
-held to the code by a test, so read *The docs are part of the change* below before editing one.
+held to the code by a test, so read _The docs are part of the change_ below before editing one.
 
 ## Getting started
 
@@ -65,14 +65,14 @@ lockfile conflict. The table names the file, not the number: read the pin from t
 here would go stale the next time a bot bumps it, and a check that defended it could only do so by failing
 that bump.
 
-| Tool | Pinned in |
-| --- | --- |
-| pnpm | root `packageManager`, and nowhere else: always pnpm, never npm or yarn |
-| Node | root `engines`, `web/engines` and [`.nvmrc`](../.nvmrc): the same version in each |
-| Flutter | `environment.flutter` in [`app/pubspec.yaml`](../app/pubspec.yaml), which CI installs from |
-| Dart | not pinned: `environment.sdk` is a range bounded to the minor, and the Dart you get is the one your Flutter ships |
-| Ruby | [`app/android/.ruby-version`](../app/android/.ruby-version), which `setup-ruby` reads for the fastlane run |
-| Java | [`app/android/.java-version`](../app/android/.java-version), which `setup-java` reads for the Android build in App CI and in the release, through `java-version-file` |
+| Tool    | Pinned in                                                                                                                                                             |
+| ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| pnpm    | root `packageManager`, and nowhere else: always pnpm, never npm or yarn                                                                                               |
+| Node    | root `engines`, `web/engines` and [`.nvmrc`](../.nvmrc): the same version in each                                                                                     |
+| Flutter | `environment.flutter` in [`app/pubspec.yaml`](../app/pubspec.yaml), which CI installs from                                                                            |
+| Dart    | not pinned: `environment.sdk` is a range bounded to the minor, and the Dart you get is the one your Flutter ships                                                     |
+| Ruby    | [`app/android/.ruby-version`](../app/android/.ruby-version), which `setup-ruby` reads for the fastlane run                                                            |
+| Java    | [`app/android/.java-version`](../app/android/.java-version), which `setup-java` reads for the Android build in App CI and in the release, through `java-version-file` |
 
 Do not "fix" a version mismatch by editing the pin.
 
@@ -172,13 +172,13 @@ ones a reviewer checks by hand.
 Conventional Commits, enforced by commitlint on `commit-msg`. semantic-release owns versioning, so the type
 you choose is the version bump you get.
 
-| Type | Bump | Example |
-| --- | --- | --- |
-| `feat` | minor | `feat(contribkit-web): add a hex cell shape` |
-| `fix` | patch | `fix(contribkit-app): keep the cached calendar after a palette rename` |
-| `perf` | patch | `perf(contribkit-web): reuse the parsed grid across renders` |
-| `revert` | patch, only when the body carries git's `This reverts commit <sha>.` line; none without it | `revert: feat(contribkit-web): add a hex cell shape` |
-| `docs`, `style`, `refactor`, `test`, `chore`, `ci`, `build` | none | `docs: correct the grid constant names` |
+| Type                                                        | Bump                                                                                       | Example                                                                |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| `feat`                                                      | minor                                                                                      | `feat(contribkit-web): add a hex cell shape`                           |
+| `fix`                                                       | patch                                                                                      | `fix(contribkit-app): keep the cached calendar after a palette rename` |
+| `perf`                                                      | patch                                                                                      | `perf(contribkit-web): reuse the parsed grid across renders`           |
+| `revert`                                                    | patch, only when the body carries git's `This reverts commit <sha>.` line; none without it | `revert: feat(contribkit-web): add a hex cell shape`                   |
+| `docs`, `style`, `refactor`, `test`, `chore`, `ci`, `build` | none                                                                                       | `docs: correct the grid constant names`                                |
 
 Breaking changes take a `!` after the type or a `BREAKING CHANGE:` footer, and bump the major.
 
