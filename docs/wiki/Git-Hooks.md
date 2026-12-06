@@ -75,13 +75,13 @@ flowchart TD
 
 Runs on staged files only, before the commit is created.
 
-| Command | Scope (glob) | Runs | Notes |
-|---------|--------------|------|-------|
-| `sync-shared-assets` | `shared/*.json` | `node scripts/sync-shared-assets.mjs --stage` | Regenerates `app/assets/*.json` from `shared/` and re-stages them |
-| `web-format` | `web/**/*.{ts,astro,css,json}` | `biome check --write` on staged files | `stage_fixed: true`, so fixes are auto-restaged |
-| `repo-format` | `{docs,scripts,.github}/*.{ts,mjs,json}` | `biome check --write` on staged files, with `web/biome.json` | the rest of what `format:check` reads; lefthook's `*` crosses directories, so the glob reaches nested files; `stage_fixed: true` |
-| `flutter-format` | `app/**/*.dart` | `dart format` on staged files | runs in parallel; `stage_fixed: true` |
-| `dart-analyze` | `app/**/*.dart` | `dart analyze --fatal-infos` | runs in parallel; fails on any info/warning |
+| Command              | Scope (glob)                             | Runs                                                         | Notes                                                                                                                            |
+| -------------------- | ---------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| `sync-shared-assets` | `shared/*.json`                          | `node scripts/sync-shared-assets.mjs --stage`                | Regenerates `app/assets/*.json` from `shared/` and re-stages them                                                                |
+| `web-format`         | `web/**/*.{ts,astro,css,json}`           | `biome check --write` on staged files                        | `stage_fixed: true`, so fixes are auto-restaged                                                                                  |
+| `repo-format`        | `{docs,scripts,.github}/*.{ts,mjs,json}` | `biome check --write` on staged files, with `web/biome.json` | the rest of what `format:check` reads; lefthook's `*` crosses directories, so the glob reaches nested files; `stage_fixed: true` |
+| `flutter-format`     | `app/**/*.dart`                          | `dart format` on staged files                                | runs in parallel; `stage_fixed: true`                                                                                            |
+| `dart-analyze`       | `app/**/*.dart`                          | `dart analyze --fatal-infos`                                 | runs in parallel; fails on any info/warning                                                                                      |
 
 Because `web-format`, `repo-format` and `flutter-format` use `stage_fixed: true`, autofixes are folded back into the same commit, so you don't need to re-`git add` them.
 
@@ -91,8 +91,8 @@ Because `web-format`, `repo-format` and `flutter-format` use `stage_fixed: true`
 
 Validates the commit message. Runs sequentially (`parallel: false`) and is **skipped during `rebase` and `merge`** so you can rebase/merge without re-validating historical messages.
 
-| Command | Runs | Purpose |
-|---------|------|---------|
+| Command      | Runs                | Purpose                       |
+| ------------ | ------------------- | ----------------------------- |
 | `commitlint` | `commitlint --edit` | Enforces Conventional Commits |
 
 ### Nothing here blocks a cross-package commit
@@ -137,11 +137,11 @@ Conventional Commit types drive semantic-release versioning; see **[CI/CD](CI-CD
 
 Runs heavier checks before pushing, so a broken branch never reaches the remote.
 
-| Command | Runs on | Runs |
-|---------|---------|------|
-| `web-verify` | every push | `pnpm verify:changed` (format check, typecheck, `astro check`, the unit tests touched since `origin/main`, and the whole docs test, which the import graph never selects; no coverage floor, which CI enforces) |
-| `dart-analyze` | a pushed `*.dart`, [`pubspec.yaml`](https://github.com/fbuireu/contribKit/blob/main/app/pubspec.yaml) or [`analysis_options.yaml`](https://github.com/fbuireu/contribKit/blob/main/app/analysis_options.yaml) | `dart analyze --fatal-infos` |
-| `flutter-test` | the same three | `flutter test --coverage`, then `dart run tool/check_coverage.dart` |
+| Command        | Runs on                                                                                                                                                                                                       | Runs                                                                                                                                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web-verify`   | every push                                                                                                                                                                                                    | `pnpm verify:changed` (format check, typecheck, `astro check`, the unit tests touched since `origin/main`, and the whole docs test, which the import graph never selects; no coverage floor, which CI enforces) |
+| `dart-analyze` | a pushed `*.dart`, [`pubspec.yaml`](https://github.com/fbuireu/contribKit/blob/main/app/pubspec.yaml) or [`analysis_options.yaml`](https://github.com/fbuireu/contribKit/blob/main/app/analysis_options.yaml) | `dart analyze --fatal-infos`                                                                                                                                                                                    |
+| `flutter-test` | the same three                                                                                                                                                                                                | `flutter test --coverage`, then `dart run tool/check_coverage.dart`                                                                                                                                             |
 
 **`dart-analyze` carries a `glob` and `web-verify` deliberately does not.** Without one it ran on every
 push, so a change to a workflow file or a markdown page paid for a full Flutter analysis that could not
@@ -155,11 +155,11 @@ the mistake this repository has already made three times.
 
 The Flutter app can only bundle assets inside its own package, so the shared design tokens are mirrored from `shared/*.json` into `app/assets/*.json`. The script copies every JSON file across and, with `--stage`, re-stages the copies so they ride along in the same commit.
 
-| When | Trigger |
-|------|---------|
-| On commit | lefthook `pre-commit`, when a `shared/*.json` is staged (`--stage`) |
-| In CI | never: `release-app.yml` copies `shared/*.json` into `app/assets/` itself before the release build |
-| Manually | `pnpm sync:assets` |
+| When      | Trigger                                                                                            |
+| --------- | -------------------------------------------------------------------------------------------------- |
+| On commit | lefthook `pre-commit`, when a `shared/*.json` is staged (`--stage`)                                |
+| In CI     | never: `release-app.yml` copies `shared/*.json` into `app/assets/` itself before the release build |
+| Manually  | `pnpm sync:assets`                                                                                 |
 
 > Always edit the source files in `shared/`, never the generated copies in [`app/assets/`](https://github.com/fbuireu/contribKit/tree/main/app/assets). See **[Project Structure](Project-Structure)**.
 

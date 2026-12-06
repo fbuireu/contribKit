@@ -19,23 +19,23 @@ ContribKit turns any public GitHub profile into a fully customizable contributio
 
 ## Quick Navigation
 
-| Page | Description |
-|------|-------------|
-| **[Getting Started](Getting-Started)** | Render your first calendar, embed it, install the app |
-| **[How It Works](How-It-Works)** | Every web flow: the landing page, a search, the SVG and JSON routes, contact, caching |
-| **[API Reference](API-Reference)** | Endpoints, query params, response formats |
-| **[Architecture](Architecture)** | DDD-ish layers, value objects, typed failures |
-| **[Project Structure](Project-Structure)** | Monorepo layout: web, app, shared tokens |
-| **[Web Application](Web-Application)** | Astro on Cloudflare Workers: dev, deploy, env |
-| **[Mobile App](Mobile-App)** | The app's start, fetch, cache, refresh and home-screen widgets; the Tip Jar; releases |
-| **[Fetching Contributions](Fetching-Contributions)** | The GitHub HTML scraping repository |
-| **[HTML Parsing](HTML-Parsing)** | Regex extraction of Contribution Days and tooltips |
-| **[Calendar Grid](Calendar-Grid)** | Building the deterministic Sunday-aligned grid |
-| **[SVG Rendering](SVG-Rendering)** | Geometry, shapes, and the string renderer |
-| **[Deterministic Randomness](Mulberry32)** | The Mulberry32 PRNG used for placeholder grids |
-| **[Git Hooks](Git-Hooks)** | lefthook, commitlint, asset sync |
-| **[CI/CD](CI-CD)** | Every workflow and job, secrets, releases and their recovery |
-| **[Troubleshooting](Troubleshooting)** | Common issues and fixes |
+| Page                                                 | Description                                                                           |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| **[Getting Started](Getting-Started)**               | Render your first calendar, embed it, install the app                                 |
+| **[How It Works](How-It-Works)**                     | Every web flow: the landing page, a search, the SVG and JSON routes, contact, caching |
+| **[API Reference](API-Reference)**                   | Endpoints, query params, response formats                                             |
+| **[Architecture](Architecture)**                     | DDD-ish layers, value objects, typed failures                                         |
+| **[Project Structure](Project-Structure)**           | Monorepo layout: web, app, shared tokens                                              |
+| **[Web Application](Web-Application)**               | Astro on Cloudflare Workers: dev, deploy, env                                         |
+| **[Mobile App](Mobile-App)**                         | The app's start, fetch, cache, refresh and home-screen widgets; the Tip Jar; releases |
+| **[Fetching Contributions](Fetching-Contributions)** | The GitHub HTML scraping repository                                                   |
+| **[HTML Parsing](HTML-Parsing)**                     | Regex extraction of Contribution Days and tooltips                                    |
+| **[Calendar Grid](Calendar-Grid)**                   | Building the deterministic Sunday-aligned grid                                        |
+| **[SVG Rendering](SVG-Rendering)**                   | Geometry, shapes, and the string renderer                                             |
+| **[Deterministic Randomness](Mulberry32)**           | The Mulberry32 PRNG used for placeholder grids                                        |
+| **[Git Hooks](Git-Hooks)**                           | lefthook, commitlint, asset sync                                                      |
+| **[CI/CD](CI-CD)**                                   | Every workflow and job, secrets, releases and their recovery                          |
+| **[Troubleshooting](Troubleshooting)**               | Common issues and fixes                                                               |
 
 ---
 

@@ -7,7 +7,7 @@ Date: 2026-09-16
 Accepted. Amends [28](0028-telemetry-consent-is-asked-twice-and-answered-asymmetrically.md), whose store declarations no longer describe everything the app collects.
 
 Amended on 2026-09-17: the recipient is no longer `contact@contribkit.app` pinned in `wrangler.toml`, because
-Cloudflare refused every send with *destination address is not a verified address*. A verified destination address
+Cloudflare refused every send with _destination address is not a verified address_. A verified destination address
 is an external mailbox the account forwards **to**, and an address on the routed zone cannot be one, so the design
 as first written could never deliver. The recipient is now the `MAINTAINER_EMAIL` GitHub repository variable,
 inlined at build time the way `SITE_URL` is; the sender stays `contact@contribkit.app`. Everything below reads as
@@ -68,7 +68,7 @@ block and a `multipart/alternative` body of two base64 parts, and the reason is 
 on regexes ([6](0006-parse-the-contributions-page-with-regexes.md)): a dependency whose whole job is string
 concatenation is a supply chain for a function that fits on a screen. **The document inside it is React Email**,
 which is not the same trade: `ContactMessageEmail.tsx` is the template biancafiore and forever-pto render for the
-same purpose, with the same card, the same label-and-value rows, the same *Reply* button and the same dark-mode
+same purpose, with the same card, the same label-and-value rows, the same _Reply_ button and the same dark-mode
 block, and a laid-out email that matches the sibling sites was worth `react`, `react-dom` and `react-email` where a
 header block was not. The plain-text part is the same element rendered with `plainText`, so the two never disagree.
 Each part is base64 over UTF-8 bytes folded at 76 characters, so a message may carry any line break it likes; every
@@ -123,7 +123,7 @@ a surface the app could not implement on its own at all.
 - **The published privacy policy grows a section, and both store declarations grow two rows.** The policy in
   [`web/src/pages/privacy.astro`](../../web/src/pages/privacy.astro) now says what a Contact Message carries, where it
   travels and that nothing is stored on the server; it also had to soften the app section's claim that we operate no
-  server receiving personal data, which this makes false. Google Play's *Data safety* form needs
+  server receiving personal data, which this makes false. Google Play's _Data safety_ form needs
   **Personal info → Name, Email address** and **Messages → Other in-app messages**, and the form has to be
   resubmitted: [28](0028-telemetry-consent-is-asked-twice-and-answered-asymmetrically.md) is where that table lives
   and it now carries them. They are also the only rows no consent switch governs, because a Contact Message is sent

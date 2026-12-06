@@ -26,19 +26,19 @@ pages need no `prerender` flag and every `.ts` route carries `export const prere
 
 ## The routes
 
-| File | Route | Notes |
-| --- | --- | --- |
-| [`index.astro`](./index.astro) | `/` | SSR landing page plus client interactivity |
-| `user/[username].svg.ts` | `GET /user/:username.svg` | The embed endpoint |
-| [`api/contributions.ts`](./api/contributions.ts) | `GET /api/contributions?user=&year=` | JSON |
-| [`api/contact.ts`](./api/contact.ts) | `POST /api/contact` | The contact form's endpoint, and the app's ([ADR 0030](../../../docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md)) |
-| [`api/health.ts`](./api/health.ts) | `GET /api/health` | Configuration presence check |
-| [`404.astro`](./404.astro), [`500.astro`](./500.astro) | `/404`, `/500` | Both render the shared `ErrorView`, **and both are reachable by hand** |
-| [`contact.astro`](./contact.astro) | `/contact` | The contact form. **Indexable and in the sitemap**, unlike the legal pages |
+| File                                                                                                             | Route                                 | Notes                                                                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`index.astro`](./index.astro)                                                                                   | `/`                                   | SSR landing page plus client interactivity                                                                                                                   |
+| `user/[username].svg.ts`                                                                                         | `GET /user/:username.svg`             | The embed endpoint                                                                                                                                           |
+| [`api/contributions.ts`](./api/contributions.ts)                                                                 | `GET /api/contributions?user=&year=`  | JSON                                                                                                                                                         |
+| [`api/contact.ts`](./api/contact.ts)                                                                             | `POST /api/contact`                   | The contact form's endpoint, and the app's ([ADR 0030](../../../docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md))             |
+| [`api/health.ts`](./api/health.ts)                                                                               | `GET /api/health`                     | Configuration presence check                                                                                                                                 |
+| [`404.astro`](./404.astro), [`500.astro`](./500.astro)                                                           | `/404`, `/500`                        | Both render the shared `ErrorView`, **and both are reachable by hand**                                                                                       |
+| [`contact.astro`](./contact.astro)                                                                               | `/contact`                            | The contact form. **Indexable and in the sitemap**, unlike the legal pages                                                                                   |
 | [`legal-notice.astro`](./legal-notice.astro), [`privacy.astro`](./privacy.astro), [`terms.astro`](./terms.astro) | `/legal-notice`, `/privacy`, `/terms` | The legal pages: `noindex` through their `robots` metadata, and out of the sitemap through `NOINDEX_SLUGS` in [`web/astro.config.ts`](../../astro.config.ts) |
-| `_contributions.ts`, [`_contact.ts`](./_contact.ts) | - | Not routes: the shared compositions the data and contact consumers import |
-| `_tests/` | - | Not routes: the route tests plus the failure boundary's, kept out of the namespace by the underscore |
-| `AGENTS.md` | `/AGENTS`, 404'd | This file. Astro routes markdown too: see below |
+| `_contributions.ts`, [`_contact.ts`](./_contact.ts)                                                              | -                                     | Not routes: the shared compositions the data and contact consumers import                                                                                    |
+| `_tests/`                                                                                                        | -                                     | Not routes: the route tests plus the failure boundary's, kept out of the namespace by the underscore                                                         |
+| `AGENTS.md`                                                                                                      | `/AGENTS`, 404'd                      | This file. Astro routes markdown too: see below                                                                                                              |
 
 **Everything here that is not underscore-prefixed is a public URL, `.md` included.** This file is a route: Astro
 compiles it, and `AGENT_GUIDE_ROUTE` in `web/src/middleware.ts` answers 404 for it. A test file here would be an
@@ -79,13 +79,13 @@ in [`_tests/contributions.test.ts`](./_tests/contributions.test.ts) and
 
 ## The two data endpoints diverge on purpose
 
-|  | `/user/:username.svg` | `/api/contributions` |
-| --- | --- | --- |
-| Bad `palette` / `shape` / `background` | `.catch(default)`: renders anyway | not parameters here: ignored |
-| Bad `year` | ignored: always the Rolling Window | `InvalidInput` → 400 |
-| Missing `user` | in the path, so it cannot be missing | 400, an `InvalidInput` on `username` |
-| Rate limited | **no** | yes, per IP |
-| Body on failure | `text/plain` | JSON `{ error, kind }`, plus `field` naming a rejected parameter |
+|                                        | `/user/:username.svg`                | `/api/contributions`                                             |
+| -------------------------------------- | ------------------------------------ | ---------------------------------------------------------------- |
+| Bad `palette` / `shape` / `background` | `.catch(default)`: renders anyway    | not parameters here: ignored                                     |
+| Bad `year`                             | ignored: always the Rolling Window   | `InvalidInput` → 400                                             |
+| Missing `user`                         | in the path, so it cannot be missing | 400, an `InvalidInput` on `username`                             |
+| Rate limited                           | **no**                               | yes, per IP                                                      |
+| Body on failure                        | `text/plain`                         | JSON `{ error, kind }`, plus `field` naming a rejected parameter |
 
 **The SVG route ignores `?year=` entirely**: it always asks `loadContributions` for `year: null`, the Rolling
 Window, and builds its grid with `buildRollingGrid`. An embed URL is pasted into a README once and never revisited,
@@ -102,7 +102,7 @@ The one route that takes a body, and the only one the app calls. In order:
 1. **Zod over the parsed body**, `{ name?, email, message, website? }`. A body that is not JSON, or that fails that
    shape, gets a hand-written 400 with `"Invalid request body"`, because nothing has produced a `Failure` to map.
 2. **The honeypot.** A non-empty `website` answers **202** and delivers nothing. A bot is told it succeeded, which
-   is the whole point of a honeypot: a 400 would tell it which field to stop filling. A *blank* one is an ordinary
+   is the whole point of a honeypot: a 400 would tell it which field to stop filling. A _blank_ one is an ordinary
    submission, because a browser posts every field it has.
 3. **The use case**, whose `InvalidInput` becomes a 400 carrying `field` (`name`, `email` or `message`) so the form
    can point at the input that was wrong, and whose `Delivery` becomes a 502 carrying a fixed sentence.
@@ -132,7 +132,7 @@ Runs on every request the Worker receives and does three things.
 
 **Static assets never reach this middleware, and are covered separately.** `wrangler.toml` declares `[assets]`
 without `run_worker_first`, so Workers Assets answers `/og.png`, `/robots.txt`, `/.well-known/security.txt` and
-everything under `/_astro/` *before* the Worker runs. `public/_headers` is the only mechanism that reaches them;
+everything under `/_astro/` _before_ the Worker runs. `public/_headers` is the only mechanism that reaches them;
 `@astrojs/cloudflare` merges its own immutable `Cache-Control` rule for `/_astro/*` into it at build time rather than
 overwriting it, so both survive. It sets the three headers that mean something on a non-document response and deliberately not the rest: a
 CSP does nothing for a PNG, and `Cross-Origin-Resource-Policy: same-origin` on [`og.png`](../../public/og.png) would
@@ -163,7 +163,7 @@ for `/user/<name>.svg` and nothing else, so the calendar embeds outside GitHub
   included**, with an `endpoint` tag (`ContributionsEndpoint.Api` / `.Svg` / `.Page`) that is the only thing
   distinguishing the three in Better Stack. A route logs through the `logger` it imports from
   `@infrastructure/logging/logger`, handed to the `failure-log` helpers.
-- **An unexpected *throw* is covered by a boundary on every `.ts` route.** `/api/contributions`, the SVG route,
+- **An unexpected _throw_ is covered by a boundary on every `.ts` route.** `/api/contributions`, the SVG route,
   `/api/contact` and `/api/health` each export a thin handler that wraps the real one in `try`/`catch`, logs through
   `logServerError` and answers `SERVER_ERROR_MESSAGE` with `no-store`, in that route's own body shape: JSON for the
   API routes, `text/plain` for the SVG. Without it Astro answers the throw by rendering `500.astro`: an HTML page, to

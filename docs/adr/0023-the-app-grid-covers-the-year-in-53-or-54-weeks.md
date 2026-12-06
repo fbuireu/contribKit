@@ -4,7 +4,7 @@ Date: 2026-08-28
 
 ## Status
 
-Accepted. Supersedes [13](0013-the-app-grid-is-always-53-by-7.md), which fixed the lattice at 53 weeks. Everything else 13 decided still holds: the grid is whole Sunday-aligned Contribution Weeks, and a date the request never asked about is padded with no Count, as [19](0019-an-unknown-count-is-null-in-both-clients.md) specified. Amended 2026-10-05: a calendar day is a UTC date now ([32](0032-a-calendar-day-is-a-utc-date-in-the-app.md)), which retires the reason the *Notes* give.
+Accepted. Supersedes [13](0013-the-app-grid-is-always-53-by-7.md), which fixed the lattice at 53 weeks. Everything else 13 decided still holds: the grid is whole Sunday-aligned Contribution Weeks, and a date the request never asked about is padded with no Count, as [19](0019-an-unknown-count-is-null-in-both-clients.md) specified. Amended 2026-10-05: a calendar day is a UTC date now ([32](0032-a-calendar-day-is-a-utc-date-in-the-app.md)), which retires the reason the _Notes_ give.
 
 ## Context
 
@@ -14,9 +14,9 @@ The cells a Year requires are its leading offset plus its length. The offset is 
 
 The effect was silent. `ContributionGridService.buildFor` parsed 31 December, entered it into its date map, and then never emitted it: the loop stopped one day early. The day vanished from the Viewer, both Exports and the Home Screen Widget, `StreakService` anchored on 30 December so a live streak read short, and `_totalFor` still counted the day, so the header figure and the grid contradicted each other with nothing failing.
 
-The existing test could not catch it. It looped 2019 to 2026, stopping two Years short of the first failing case, and asserted only where the lattice *started*, never that the Year was covered.
+The existing test could not catch it. It looped 2019 to 2026, stopping two Years short of the first failing case, and asserted only where the lattice _started_, never that the Year was covered.
 
-Shortening the leading offset instead of adding a week does not help: anchoring on the Sunday *after* 1 January loses 1 January instead of 31 December. A Sunday-aligned lattice of whole weeks genuinely cannot hold such a Year in 53 columns.
+Shortening the leading offset instead of adding a week does not help: anchoring on the Sunday _after_ 1 January loses 1 January instead of 31 December. A Sunday-aligned lattice of whole weeks genuinely cannot hold such a Year in 53 columns.
 
 ## Decision
 

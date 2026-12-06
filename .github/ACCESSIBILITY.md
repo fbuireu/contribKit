@@ -20,7 +20,7 @@ and is not tested, how to report a barrier, and what a pull request has to keep 
 
 ## The README image
 
-The Markdown snippet the web app copies gives the image the alt text *contributions*. That is what a screen reader
+The Markdown snippet the web app copies gives the image the alt text _contributions_. That is what a screen reader
 reads in your README, not the calendar's numbers. Change the alt text to say whose calendar it is, and write any
 number that matters as text next to the image.
 
@@ -66,8 +66,8 @@ Include as much of this as you can:
 
 - What you were trying to do, and what happened instead.
 - Where: the page URL, or the app screen or widget.
-- Your browser and operating system, or your device, Android version and app version, in the form's *Browser, or
-  device and OS version* field.
+- Your browser and operating system, or your device, Android version and app version, in the form's _Browser, or
+  device and OS version_ field.
 - Any assistive technology you use, such as TalkBack, a screen reader, a magnifier or Switch Access, and its
   version. It goes in the same field.
 - Settings that change how things look or move: font or display size, zoom, high contrast or forced colours, dark

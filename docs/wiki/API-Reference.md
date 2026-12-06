@@ -10,12 +10,12 @@ Base URL: `https://contribkit.app`
 
 ## Endpoints
 
-| Endpoint | Returns | Description |
-|----------|---------|-------------|
-| `GET /user/:username.svg` | `image/svg+xml` | Rendered calendar; accepts `palette`, `shape`, `background` |
-| `GET /api/contributions?user=&year=` | `application/json` | Raw Contribution Days plus yearly total |
-| `POST /api/contact` | `application/json` | Sends a Contact Message to the maintainer as email |
-| `GET /api/health` | `application/json` | Deployment health: env var/binding presence (never values) |
+| Endpoint                             | Returns            | Description                                                 |
+| ------------------------------------ | ------------------ | ----------------------------------------------------------- |
+| `GET /user/:username.svg`            | `image/svg+xml`    | Rendered calendar; accepts `palette`, `shape`, `background` |
+| `GET /api/contributions?user=&year=` | `application/json` | Raw Contribution Days plus yearly total                     |
+| `POST /api/contact`                  | `application/json` | Sends a Contact Message to the maintainer as email          |
+| `GET /api/health`                    | `application/json` | Deployment health: env var/binding presence (never values)  |
 
 ---
 
@@ -25,11 +25,11 @@ Renders the contribution calendar for `:username` as an SVG image. Always uses t
 
 ### Query parameters
 
-| Parameter | Default | Values |
-|-----------|---------|--------|
-| `palette` | `github` | `github`, `catppuccin`, `nord`, `dracula`, `gruvbox`, `sunset`, `tokyonight`, `onedark`, `rosepine`, `solarized`, `monokai` |
-| `shape` | `rounded` | `rounded`, `square`, `circle`, `dot`, `hex` |
-| `background` | `transparent` | `transparent`, any hex color (`#101010`), or a CSS color name |
+| Parameter    | Default       | Values                                                                                                                      |
+| ------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `palette`    | `github`      | `github`, `catppuccin`, `nord`, `dracula`, `gruvbox`, `sunset`, `tokyonight`, `onedark`, `rosepine`, `solarized`, `monokai` |
+| `shape`      | `rounded`     | `rounded`, `square`, `circle`, `dot`, `hex`                                                                                 |
+| `background` | `transparent` | `transparent`, any hex color (`#101010`), or a CSS color name                                                               |
 
 Unknown values silently fall back to the default, so the image never breaks.
 
@@ -49,13 +49,13 @@ curl -s "https://contribkit.app/user/torvalds.svg?palette=nord&shape=hex" -o tor
 
 Errors return `text/plain` with the message:
 
-| Status | Meaning |
-|--------|---------|
-| `400` | invalid username |
-| `404` | GitHub has no such user (`User not found`) |
-| `429` | GitHub is rate-limiting ContribKit. **Not** this endpoint rate-limiting you: it is never rate-limited ([ADR 0010](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0010-rate-limit-only-the-json-api.md)) |
-| `502` | GitHub unreachable, GitHub answered another status, or the page couldn't be parsed |
-| `500` | anything thrown inside the route, logged; the body is `Something went wrong. Please try again.` |
+| Status | Meaning                                                                                                                                                                                                           |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | invalid username                                                                                                                                                                                                  |
+| `404`  | GitHub has no such user (`User not found`)                                                                                                                                                                        |
+| `429`  | GitHub is rate-limiting ContribKit. **Not** this endpoint rate-limiting you: it is never rate-limited ([ADR 0010](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0010-rate-limit-only-the-json-api.md)) |
+| `502`  | GitHub unreachable, GitHub answered another status, or the page couldn't be parsed                                                                                                                                |
+| `500`  | anything thrown inside the route, logged; the body is `Something went wrong. Please try again.`                                                                                                                   |
 
 Every one of them is `no-store`.
 
@@ -67,10 +67,10 @@ Returns the raw contribution data as JSON.
 
 ### Query parameters
 
-| Parameter | Required | Description |
-|-----------|----------|-------------|
-| `user` | yes | GitHub username (alphanumeric, hyphens inside, 1–39 chars; consecutive hyphens are accepted here and 404 at GitHub) |
-| `year` | no | Integer year in `2005 … current`. Omitted = latest rolling year |
+| Parameter | Required | Description                                                                                                         |
+| --------- | -------- | ------------------------------------------------------------------------------------------------------------------- |
+| `user`    | yes      | GitHub username (alphanumeric, hyphens inside, 1–39 chars; consecutive hyphens are accepted here and 404 at GitHub) |
+| `year`    | no       | Integer year in `2005 … current`. Omitted = latest rolling year                                                     |
 
 ```bash
 curl -s "https://contribkit.app/api/contributions?user=torvalds&year=2023" | jq '.total'
@@ -80,12 +80,9 @@ curl -s "https://contribkit.app/api/contributions?user=torvalds&year=2023" | jq 
 
 ```json
 {
-  "username": "torvalds",
-  "days": [
-    { "date": "2024-01-01", "level": 0, "count": 0 },
-    { "date": "2024-01-02", "level": 2, "count": 4 }
-  ],
-  "total": 1234
+	"username": "torvalds",
+	"days": [{ "date": "2024-01-01", "level": 0, "count": 0 }, { "date": "2024-01-02", "level": 2, "count": 4 }],
+	"total": 1234
 }
 ```
 
@@ -106,12 +103,12 @@ one extra key, `field`, naming the parameter that was rejected (`username` or `y
 because no failure of the lookup produced them: this endpoint's own per-IP `429` and the `500` an unexpected error
 gets.
 
-| Status | `kind` | Meaning |
-|--------|--------|---------|
-| `400` | `InvalidInput` | Missing `user`, or invalid username/year |
-| `404` | `NotFound` | GitHub has no such user (`"User not found"`) |
-| `429` | `RateLimited`, or none | **Two different things, and `kind` is what tells them apart.** No `kind` (`"Too many requests"`) is this endpoint's own per-IP limit, refused by the middleware before the route runs. `RateLimited` (`"GitHub is rate-limiting this Worker"`) is upstream. Both carry `Retry-After` when a wait is known (a fixed `60` for ours, GitHub's own figure for theirs), and neither carries one when it is not |
-| `502` | `Network`, `Upstream` or `Parse` | `Network`: GitHub unreachable or too slow (`"Could not reach GitHub"`). `Upstream`: GitHub answered with a status other than 200, 404 and 429 (`"GitHub returned 503"`). `Parse`: GitHub answered, and the page held no Contribution Day |
+| Status | `kind`                           | Meaning                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------ | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`  | `InvalidInput`                   | Missing `user`, or invalid username/year                                                                                                                                                                                                                                                                                                                                                                  |
+| `404`  | `NotFound`                       | GitHub has no such user (`"User not found"`)                                                                                                                                                                                                                                                                                                                                                              |
+| `429`  | `RateLimited`, or none           | **Two different things, and `kind` is what tells them apart.** No `kind` (`"Too many requests"`) is this endpoint's own per-IP limit, refused by the middleware before the route runs. `RateLimited` (`"GitHub is rate-limiting this Worker"`) is upstream. Both carry `Retry-After` when a wait is known (a fixed `60` for ours, GitHub's own figure for theirs), and neither carries one when it is not |
+| `502`  | `Network`, `Upstream` or `Parse` | `Network`: GitHub unreachable or too slow (`"Could not reach GitHub"`). `Upstream`: GitHub answered with a status other than 200, 404 and 429 (`"GitHub returned 503"`). `Parse`: GitHub answered, and the page held no Contribution Day                                                                                                                                                                  |
 
 ---
 
@@ -126,30 +123,30 @@ through Cloudflare Email Routing and is **stored nowhere**, so there is nothing 
 
 ```json
 {
-  "name": "Ada",
-  "email": "ada@example.com",
-  "message": "The nord palette looks wrong at level 1."
+	"name": "Ada",
+	"email": "ada@example.com",
+	"message": "The nord palette looks wrong at level 1."
 }
 ```
 
-| Field | Required | Rule |
-|-------|----------|------|
-| `email` | yes | at most 254 characters; exactly one `@`, a dot in the domain, and no whitespace, `<`, `>` or `"`. The rule is stricter than the RFC on purpose: that address becomes a `Reply-To` header |
-| `message` | yes | 10 to 4000 characters after trimming. Line breaks are kept |
-| `name` | no | at most 80 characters. Blank or omitted is the same thing |
-| `website` | no | a honeypot. Leave it empty. A non-empty value is accepted and **not sent** |
+| Field     | Required | Rule                                                                                                                                                                                     |
+| --------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `email`   | yes      | at most 254 characters; exactly one `@`, a dot in the domain, and no whitespace, `<`, `>` or `"`. The rule is stricter than the RFC on purpose: that address becomes a `Reply-To` header |
+| `message` | yes      | 10 to 4000 characters after trimming. Line breaks are kept                                                                                                                               |
+| `name`    | no       | at most 80 characters. Blank or omitted is the same thing                                                                                                                                |
+| `website` | no       | a honeypot. Leave it empty. A non-empty value is accepted and **not sent**                                                                                                               |
 
 Every field is trimmed before it is checked.
 
 ### Responses
 
-| Status | Meaning |
-|--------|---------|
-| `202` | Accepted. The body is `{ "status": "accepted" }`. A submission that filled the honeypot gets this too, and sends nothing |
-| `400` | Either `{ "error": "Invalid request body" }` when the JSON does not have the shape above, or `{ "error": "<sentence>", "field": "name" \| "email" \| "message" }` when a value was rejected |
-| `429` | The per-IP limit for this endpoint, **5 requests a minute**, which is its own bucket and far tighter than the 100/min the rest of `/api/*` gets. Carries `Retry-After: 60` |
-| `502` | `{ "error": "Could not send your message" }`. Email Routing refused the send. The reason is deliberately not in the body; it is in the server log |
-| `500` | `{ "error": "Something went wrong. Please try again." }`. The deployment has no `CONTACT_EMAIL` binding, which the repository throws on rather than calling a refusal, or something else threw inside the route; either way it is logged, and `/api/health` says whether the binding is there |
+| Status | Meaning                                                                                                                                                                                                                                                                                       |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `202`  | Accepted. The body is `{ "status": "accepted" }`. A submission that filled the honeypot gets this too, and sends nothing                                                                                                                                                                      |
+| `400`  | Either `{ "error": "Invalid request body" }` when the JSON does not have the shape above, or `{ "error": "<sentence>", "field": "name" \| "email" \| "message" }` when a value was rejected                                                                                                   |
+| `429`  | The per-IP limit for this endpoint, **5 requests a minute**, which is its own bucket and far tighter than the 100/min the rest of `/api/*` gets. Carries `Retry-After: 60`                                                                                                                    |
+| `502`  | `{ "error": "Could not send your message" }`. Email Routing refused the send. The reason is deliberately not in the body; it is in the server log                                                                                                                                             |
+| `500`  | `{ "error": "Something went wrong. Please try again." }`. The deployment has no `CONTACT_EMAIL` binding, which the repository throws on rather than calling a refusal, or something else threw inside the route; either way it is logged, and `/api/health` says whether the binding is there |
 
 **Every answer is `Cache-Control: no-store`, the `202` included.**
 
@@ -163,16 +160,16 @@ Reports whether the deployed worker was built/configured with each expected vari
 
 ```json
 {
-  "status": "ok",
-  "env": {
-    "PUBLIC_GOOGLE_ANALYTICS_ID": true,
-    "PUBLIC_BETTER_STACK_TRACKING_TOKEN": true,
-    "API_RATE_LIMITER": true,
-    "CONTACT_RATE_LIMITER": true,
-    "CONTACT_EMAIL": true,
-    "MAINTAINER_EMAIL": true
-  },
-  "timestamp": "2026-01-01T00:00:00.000Z"
+	"status": "ok",
+	"env": {
+		"PUBLIC_GOOGLE_ANALYTICS_ID": true,
+		"PUBLIC_BETTER_STACK_TRACKING_TOKEN": true,
+		"API_RATE_LIMITER": true,
+		"CONTACT_RATE_LIMITER": true,
+		"CONTACT_EMAIL": true,
+		"MAINTAINER_EMAIL": true
+	},
+	"timestamp": "2026-01-01T00:00:00.000Z"
 }
 ```
 
@@ -198,7 +195,7 @@ answer `429` when GitHub rate-limits the Worker, as `text/plain` with the same `
 
 **`Retry-After` is a number of seconds either way.** GitHub is allowed to answer with an HTTP date instead, and the
 scraper converts it; anything that is neither all digits nor a parseable date is dropped rather than guessed at, so
-a missing header means *we do not know*, never *retry now*.
+a missing header means _we do not know_, never _retry now_.
 
 ---
 
@@ -224,16 +221,16 @@ So a calendar is served from cache for an hour, then revalidated in the backgrou
 
 Every response (set by the middleware) includes:
 
-| Header | Value |
-|--------|-------|
-| `Content-Security-Policy` | strict `default-src 'self'` policy (allows GA + Better Stack, fonts from Google) |
-| `X-Frame-Options` | `DENY` |
-| `X-Content-Type-Options` | `nosniff` |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=()` |
-| `Cross-Origin-Opener-Policy` | `same-origin` |
-| `Cross-Origin-Resource-Policy` | `same-origin` |
-| `Cross-Origin-Embedder-Policy` | `unsafe-none` |
+| Header                         | Value                                                                            |
+| ------------------------------ | -------------------------------------------------------------------------------- |
+| `Content-Security-Policy`      | strict `default-src 'self'` policy (allows GA + Better Stack, fonts from Google) |
+| `X-Frame-Options`              | `DENY`                                                                           |
+| `X-Content-Type-Options`       | `nosniff`                                                                        |
+| `Referrer-Policy`              | `strict-origin-when-cross-origin`                                                |
+| `Permissions-Policy`           | `camera=(), microphone=(), geolocation=(), payment=()`                           |
+| `Cross-Origin-Opener-Policy`   | `same-origin`                                                                    |
+| `Cross-Origin-Resource-Policy` | `same-origin`                                                                    |
+| `Cross-Origin-Embedder-Policy` | `unsafe-none`                                                                    |
 
 **Static files never reach the middleware.** Workers Assets answers `/robots.txt`, `/og.png`, `/.well-known/security.txt` and the built assets before the Worker runs, so they carry only the `X-Content-Type-Options`, `Referrer-Policy` and `X-Frame-Options` that [`public/_headers`](https://github.com/fbuireu/contribKit/blob/main/web/public/_headers) sets, and `security.txt` is served as `text/plain`.
 

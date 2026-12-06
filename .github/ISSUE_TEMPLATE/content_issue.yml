@@ -1,8 +1,8 @@
 name: Content Issue
 description: Report a typo, a broken link or a mistake in the web app's or the mobile app's copy
-title: '[Content]: '
-labels: ['content', 'triage']
-assignees: ['fbuireu']
+title: "[Content]: "
+labels: ["content", "triage"]
+assignees: ["fbuireu"]
 body:
   - type: markdown
     attributes:

@@ -16,11 +16,11 @@ svgStringRenderer({ days, options })
 
 `options` carries:
 
-| Option | Default | Notes |
-|--------|---------|-------|
-| `palette` | `github` | 5-color ramp (none → veryHigh) |
-| `shape` | `rounded` | `rounded`, `square`, `circle`, `dot`, `hex` |
-| `background` | `transparent` | skipped entirely when transparent |
+| Option       | Default       | Notes                                       |
+| ------------ | ------------- | ------------------------------------------- |
+| `palette`    | `github`      | 5-color ramp (none → veryHigh)              |
+| `shape`      | `rounded`     | `rounded`, `square`, `circle`, `dot`, `hex` |
+| `background` | `transparent` | skipped entirely when transparent           |
 
 `calendarLayout` is handed the days and the shape and nothing else, so its defaults apply: `SVG_DEFAULT_CELL_SIZE` (`10`), `SVG_DEFAULT_CELL_GAP` (`2`) and month + day-of-week labels. Cell Size as a person's choice is app-only ([ADR 0016](https://github.com/fbuireu/contribKit/blob/main/docs/adr/0016-cell-size-is-a-named-choice-in-the-app-and-fixed-geometry-on-the-web.md)); this is pixel geometry, and the endpoint exposes no size knob.
 
@@ -48,16 +48,16 @@ where `weeks` is how many weeks the days chunk into (53, or 54 for a Year that n
 
 Corner rounding is decided inside `calendarLayout` and reaches the renderers as each cell's `radius`:
 
-| Shape | Radius |
-|-------|--------|
-| `rounded` | `size × CORNER_RADIUS_RATIO`: **`2.0`** at the default size of 10 |
-| `square` | `0` |
-| circle / dot / hex | `size / 2` |
+| Shape              | Radius                                                            |
+| ------------------ | ----------------------------------------------------------------- |
+| `rounded`          | `size × CORNER_RADIUS_RATIO`: **`2.0`** at the default size of 10 |
+| `square`           | `0`                                                               |
+| circle / dot / hex | `size / 2`                                                        |
 
 - **dot** uses a level-scaled radius: `dotRadius({ level, size })` is `1.4` at level 0 and `1.4 + level` above it, multiplied by `size / 10`. At level 4 that is 5.4 against a half-cell of 5: it overflows its own cell deliberately, and still fits the 12 px pitch.
 - **hex** is drawn as a polygon via `hexPoints({ cx, cy, radius })`, computing six vertices offset by `π/6`.
 
-The rounded corner was a fixed `2.5` here and `size × 0.2` in the app, at *every* size. The web adopted the app's ratio, so a published Embed's corner moved from 2.5 to 2.0: one rule across every renderer, at a visible cost taken on purpose ([ADR 0020](https://github.com/fbuireu/ContribKit/blob/main/docs/adr/0020-the-cell-geometry-is-the-apps-in-three-languages.md)).
+The rounded corner was a fixed `2.5` here and `size × 0.2` in the app, at _every_ size. The web adopted the app's ratio, so a published Embed's corner moved from 2.5 to 2.0: one rule across every renderer, at a visible cost taken on purpose ([ADR 0020](https://github.com/fbuireu/ContribKit/blob/main/docs/adr/0020-the-cell-geometry-is-the-apps-in-three-languages.md)).
 
 `renderCellShape` emits the right markup per shape, shared between the server renderer and the client.
 
@@ -84,13 +84,13 @@ The output is a single SVG string, returned with image and cache headers by the 
 
 A palette is a 5-color ramp indexed by contribution level:
 
-| Level | Ramp slot |
-|-------|-----------|
-| 0 | `none` |
-| 1 | `low` |
-| 2 | `medium` |
-| 3 | `high` |
-| 4 | `veryHigh` |
+| Level | Ramp slot  |
+| ----- | ---------- |
+| 0     | `none`     |
+| 1     | `low`      |
+| 2     | `medium`   |
+| 3     | `high`     |
+| 4     | `veryHigh` |
 
 `paletteByKey(key)` resolves the ramp from the shared token JSON; an unknown key falls back to `github`. Because levels are clamped to `0–4` upstream (see **[Calendar Grid](Calendar-Grid)**), the color lookup is always in range.
 
@@ -100,15 +100,15 @@ A palette is a 5-color ramp indexed by contribution level:
 
 The server renderer above powers the `/user/:username.svg` endpoint. The **landing page** renders its own previews in the browser with a twin renderer, `ui/components/grid/render-svg.ts` (`renderCalendarString`). It takes the same one `calendarLayout` call and the same `renderCellShape`, so a preview is pixel-faithful to the exported SVG. It differs from the server renderer only in its string templates:
 
-| | Server (`svgStringRenderer`) | Client (`renderCalendarString`) |
-|---|---|---|
-| Label colour | hardcoded `rgba(255,255,255,…)` | `var(--text-dim)` / `var(--text-dimmer)`, so it tracks the page theme |
-| Label font | a `font-family="ui-monospace,monospace"` **attribute** | `font-family:var(--font-mono)` inside a `style`, for the same reason |
-| Month label opacity | none | an extra `opacity:.85` |
-| Sizing | fixed `width`/`height` | `width="100%"` + `style="display:block;overflow:visible"` for responsive layout |
-| Background | a `<rect>` when the Background is not transparent | never: the card behind it is the background |
-| Consumed as | an `<img>` in someone else's document | live DOM on this page |
-| Per-cell | fill only | also emits `data-date`, plus `data-count` only when the count is known: cells with an unknown count omit it and the tooltip says so |
+|                     | Server (`svgStringRenderer`)                           | Client (`renderCalendarString`)                                                                                                     |
+| ------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Label colour        | hardcoded `rgba(255,255,255,…)`                        | `var(--text-dim)` / `var(--text-dimmer)`, so it tracks the page theme                                                               |
+| Label font          | a `font-family="ui-monospace,monospace"` **attribute** | `font-family:var(--font-mono)` inside a `style`, for the same reason                                                                |
+| Month label opacity | none                                                   | an extra `opacity:.85`                                                                                                              |
+| Sizing              | fixed `width`/`height`                                 | `width="100%"` + `style="display:block;overflow:visible"` for responsive layout                                                     |
+| Background          | a `<rect>` when the Background is not transparent      | never: the card behind it is the background                                                                                         |
+| Consumed as         | an `<img>` in someone else's document                  | live DOM on this page                                                                                                               |
+| Per-cell            | fill only                                              | also emits `data-date`, plus `data-count` only when the count is known: cells with an unknown count omit it and the tooltip says so |
 
 [`render-svg.ts`](https://github.com/fbuireu/contribKit/blob/main/web/src/ui/components/grid/render-svg.ts) also exports `shapePreviewSVG(shape)`, the tiny 20×20 swatch drawn inside each shape-picker button, using `SHAPE_PREVIEWS` and the `--contrib-peak` CSS var.
 
@@ -122,8 +122,10 @@ The landing page has **no reactive framework**. The DOM itself is the source of 
 
 ```ts
 getActivePalette = () => paletteByKey($(Selector.ActivePaletteRow)?.dataset.key ?? DEFAULT_PALETTE_KEY);
-getActiveShape   = () => { const k = $(Selector.ActiveShapeButton)?.dataset.key;
-                           return k !== undefined && isCellShape(k) ? k : DEFAULT_CELL_SHAPE; };
+getActiveShape = () => {
+	const k = $(Selector.ActiveShapeButton)?.dataset.key;
+	return k !== undefined && isCellShape(k) ? k : DEFAULT_CELL_SHAPE;
+};
 ```
 
 **Both getters guard, and for the same reason.** A `data-key` is markup, so it can name a palette

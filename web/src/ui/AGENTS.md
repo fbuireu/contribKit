@@ -7,11 +7,11 @@ result down instead.
 
 ## Layout
 
-| Directory | Contents |
-|---|---|
-| `components/` | Every Astro component, grouped by role. See [`components/AGENTS.md`](./components/AGENTS.md). |
-| `utils/` | The browser-side half: `page-init` (the page controller), `state` + `render`, `dom-contract` (the markup contract), `roving` (keyboard navigation), `cookie` / `url` (username and year persistence), `contributions-body` (the Zod shapes of what `/api/contributions` and the SSR page hand the client), `non-blank` (the trimmed, non-empty text check the cookie and `?user=` share), `cell-tooltip`, `contribution-errors`, `mulberry` (seeded PRNG), `app-links`, `unshuffle`. |
-| `styles/` | Global CSS, one `@layer` per folder. `index.css` is the entry, imported by `BaseLayout`, and the order of its `@import` lines is the layer order (`reset`, `vendor`, `theme`, `animations`, `base`): no `@layer` statement declares it. Component stylesheets are unlayered (`@scope`), so they beat every layer here. |
+| Directory     | Contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `components/` | Every Astro component, grouped by role. See [`components/AGENTS.md`](./components/AGENTS.md).                                                                                                                                                                                                                                                                                                                                                                                        |
+| `utils/`      | The browser-side half: `page-init` (the page controller), `state` + `render`, `dom-contract` (the markup contract), `roving` (keyboard navigation), `cookie` / `url` (username and year persistence), `contributions-body` (the Zod shapes of what `/api/contributions` and the SSR page hand the client), `non-blank` (the trimmed, non-empty text check the cookie and `?user=` share), `cell-tooltip`, `contribution-errors`, `mulberry` (seeded PRNG), `app-links`, `unshuffle`. |
+| `styles/`     | Global CSS, one `@layer` per folder. `index.css` is the entry, imported by `BaseLayout`, and the order of its `@import` lines is the layer order (`reset`, `vendor`, `theme`, `animations`, `base`): no `@layer` statement declares it. Component stylesheets are unlayered (`@scope`), so they beat every layer here.                                                                                                                                                               |
 
 The landing page's interactivity lives in [`utils/page-init.ts`](./utils/page-init.ts), one controller for the whole
 page; a component that owns its own behaviour keeps a colocated controller beside it and one `<script>` that calls
@@ -73,7 +73,7 @@ and `Telemetry.astro` cannot import at all.
   the `if (el)` consumers turn into a silent no-op. The `ExportSelector` entries are walked beside it, by two
   hand-maintained lists in that spec. `CODE_TAB_ONLY` (`CodePreview`, `CopyButton`) exist only once the SVG tab is
   open, so they must match after the spec clicks that tab. `PNG_TAB_ONLY` (`PngPreview`) is the opposite kind of
-  list: PNG is the default tab, so its entry must match on load and must be *gone* once the SVG tab is clicked. A
+  list: PNG is the default tab, so its entry must match on load and must be _gone_ once the SVG tab is clicked. A
   selector behind a modal or another tab needs a list and a step of its own in the spec, or the suite fails with
   nothing saying why.
 - **The `dataset` reads.** `getActiveShape` reads a `data-key` through `isCellShape` and `getActivePalette` through
@@ -163,15 +163,15 @@ names (400, 404, 429); a kind and a status that name none leave the endpoint's o
 and the fallback sentence last. The landing page's server render passes the `kind` `loadInitialContributions`
 returned.
 
-| Kind | Message |
-| --- | --- |
-| `NotFound` | `username not found, check it and try again` |
-| `InvalidInput` | `invalid username`, or `invalid year` when its `field` is `year` |
-| `Network` | `could not reach github, try again in a moment` |
-| `Upstream` | `github could not serve the calendar, try again in a moment` |
-| `Parse` | `github answered, but the contribution calendar could not be read` |
-| `RateLimited` | `too many requests, try again in a moment` |
-| `Delivery`, and anything else | `something went wrong` |
+| Kind                          | Message                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `NotFound`                    | `username not found, check it and try again`                       |
+| `InvalidInput`                | `invalid username`, or `invalid year` when its `field` is `year`   |
+| `Network`                     | `could not reach github, try again in a moment`                    |
+| `Upstream`                    | `github could not serve the calendar, try again in a moment`       |
+| `Parse`                       | `github answered, but the contribution calendar could not be read` |
+| `RateLimited`                 | `too many requests, try again in a moment`                         |
+| `Delivery`, and anything else | `something went wrong`                                             |
 
 **Only a `Network` failure says it could not reach GitHub.** An `Upstream` or a `Parse` failure answers 502 as well,
 and there GitHub did answer, and a 502 that names no kind (an HTML page the zone answered) gets the fallback, because nothing says
@@ -212,7 +212,7 @@ group is a single tab stop rather than one per swatch or tab.
   January 1st, so it is at most six days early and the eighth cell is always inside the requested year. It bails out
   below eight days rather than guessing.
 - **The username cookie is written on success, not on submit.** The SSR page reads it on every visit and
-  `resolveViewerIdentity` checks only its GitHub *format*, so a well-formed typo (`torvalsd`) written on submit
+  `resolveViewerIdentity` checks only its GitHub _format_, so a well-formed typo (`torvalsd`) written on submit
   would greet the visitor with a blank grid and "username not found" on every load for the cookie's full week.
   `renderFromGitHub` writes it on the branch where the answer is known.
 - **The username cookie has two writers.** [`cookie.ts`](./utils/cookie.ts) prefers the Cookie Store API and falls back to
@@ -262,7 +262,7 @@ group is a single tab stop rather than one per swatch or tab.
   ([ADR 0030](../../../docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md)). It reads the
   error body through `contactMessageErrorSchema`, whose `error` (a non-empty string) and `field` (a `FailureField`)
   each fall back to `undefined` on their own, so a `field` naming no control still leaves a usable `error` on the
-  status node. It sets `noValidate` on the form and runs the domain's per-field rules in the *touched* mode: a field
+  status node. It sets `noValidate` on the form and runs the domain's per-field rules in the _touched_ mode: a field
   is first checked when it is left, and from then on as it changes; a submit checks every field, writes each sentence
   into the field's own error node, sets `aria-invalid` and focuses the first wrong one, and no request leaves until
   the form is clean. A 400 that names a `field` lands on that field's error node the same way; every other failure

@@ -198,15 +198,15 @@ jobs:
         env:
           EXTRACT_VERSION_NAME: 's/^version:[[:space:]]*//; s/\+.*//'
           EXTRACT_VERSION_CODE: 's/.*\+([0-9]+).*/\1/'
-          KEEP_LATEST_SECTION: '/^# / || /^## / { version_headers++; if (version_headers > 1) exit } { print }'
-          DROP_VERSION_HEADER: '1d'
-          FLATTEN_SUBHEADINGS: 's/^### +//'
+          KEEP_LATEST_SECTION: "/^# / || /^## / { version_headers++; if (version_headers > 1) exit } { print }"
+          DROP_VERSION_HEADER: "1d"
+          FLATTEN_SUBHEADINGS: "s/^### +//"
           UNWRAP_MARKDOWN_LINKS: 's/\[([^]]+)\]\([^)]+\)/\1/g'
           STRIP_BOLD_MARKERS: 's/\*\*([^*]+)\*\*/\1/g'
           BULLETIZE_LIST_ITEMS: 's/^\* /• /'
-          STRIP_SCOPE_PREFIX: 's/^• [a-z0-9-]+: /• /'
+          STRIP_SCOPE_PREFIX: "s/^• [a-z0-9-]+: /• /"
           STRIP_COMMIT_HASHES: 's/ \([0-9a-f]{7,}\)//g'
-          DROP_BLANK_LINES: '/^[[:space:]]*$/d'
+          DROP_BLANK_LINES: "/^[[:space:]]*$/d"
           GOOGLE_PLAY_NOTES_MAX_CHARS: "500"
         run: |
           VERSION_NAME=$(grep '^version:' pubspec.yaml | sed -E "$EXTRACT_VERSION_NAME")

@@ -10,7 +10,7 @@ Superseded by [23](0023-the-app-grid-covers-the-year-in-53-or-54-weeks.md): the 
 
 A contribution year does not start on a Sunday, so the first and last weeks of any year are partial. The app used to render exactly what it parsed: weeks grouped by walking the parsed days and breaking on Sunday, which produced a ragged grid varying between 52 and 54 columns, with short weeks at both ends.
 
-The web had already solved this by building a fixed lattice and backfilling the days needed to complete the leading and trailing weeks. The two clients therefore disagreed about what a calendar *is*, not merely how it looks, and the glossary defines a Contribution Week as seven consecutive days.
+The web had already solved this by building a fixed lattice and backfilling the days needed to complete the leading and trailing weeks. The two clients therefore disagreed about what a calendar _is_, not merely how it looks, and the glossary defines a Contribution Week as seven consecutive days.
 
 ## Decision
 

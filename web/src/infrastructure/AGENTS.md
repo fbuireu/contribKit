@@ -69,13 +69,13 @@ derives a level from a count; the app does, and only when the attribute is missi
 
 **Failure mapping:**
 
-| Situation | Result |
-| --- | --- |
-| `fetch` or `response.text()` throws, including the 20 s timeout | `network(<the error's message>)` |
-| status 404 | `notFound(username)` |
-| status 429 | `rateLimited({ message, retryAfterSeconds })` |
-| any other non-OK status | `upstream("GitHub returned <status>")` |
-| zero days parsed | `parse("Could not parse contributions")` |
+| Situation                                                       | Result                                        |
+| --------------------------------------------------------------- | --------------------------------------------- |
+| `fetch` or `response.text()` throws, including the 20 s timeout | `network(<the error's message>)`              |
+| status 404                                                      | `notFound(username)`                          |
+| status 429                                                      | `rateLimited({ message, retryAfterSeconds })` |
+| any other non-OK status                                         | `upstream("GitHub returned <status>")`        |
+| zero days parsed                                                | `parse("Could not parse contributions")`      |
 
 `retryAfterSeconds` is parsed from `Retry-After` in either form the RFC allows, all digits or an HTTP date, and the
 date form must contain a letter. **Anything else is `null`, not zero**, where a looser parser answers zero:
