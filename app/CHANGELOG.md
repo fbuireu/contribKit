@@ -1,3 +1,16 @@
+# [contribkit-app-v1.6.1](https://github.com/fbuireu/contribKit/compare/app-v1.6.0...app-v1.6.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* close the known inconsistencies of both clients ([c065265](https://github.com/fbuireu/contribKit/commit/c065265ea30e2697370421813dbdef826fb0eb65))
+* **contribkit-app:** describe the widget's calendar image to TalkBack ([9a44983](https://github.com/fbuireu/contribKit/commit/9a4498367744a11d6c43eb19e47dda765b41bffd)), closes [#186](https://github.com/fbuireu/contribKit/issues/186)
+* **contribkit-app:** say the contact limit was reached, not GitHub's rate limit, when a Contact Message gets a 429 ([e0d160b](https://github.com/fbuireu/contribKit/commit/e0d160b03e18967c455ce7de195af80688805f11))
+* **contribkit-app:** update dependency sentry_flutter to v9.30.1 ([#170](https://github.com/fbuireu/contribKit/issues/170)) ([22fda07](https://github.com/fbuireu/contribKit/commit/22fda07a4c072656c601c4074fc6aaba48d9baf5))
+* **contribkit-app:** update dependency share_plus to v13.3.1 ([#171](https://github.com/fbuireu/contribKit/issues/171)) ([f5f4274](https://github.com/fbuireu/contribKit/commit/f5f4274cee28bf0602887a6baa9a028a7b20fe99))
+* refuse a date the calendar does not have, and stamp the cache in UTC ([fa4974d](https://github.com/fbuireu/contribKit/commit/fa4974da604abf6d342fcc6ea147e8919b8c7d7a))
+* write down the coding standards and fix what reviewing against them found ([b0d5e53](https://github.com/fbuireu/contribKit/commit/b0d5e53e158eb0ce1d98d29e54d955ab34e54cb2))
+
 # [contribkit-app-v1.6.0](https://github.com/fbuireu/contribKit/compare/app-v1.5.3...app-v1.6.0) (2026-09-24)
 
 
