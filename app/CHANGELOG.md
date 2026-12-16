@@ -1,3 +1,10 @@
+# [contribkit-app-v1.6.2](https://github.com/fbuireu/contribKit/compare/app-v1.6.1...app-v1.6.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **contribkit-app:** update dependency sentry_flutter to v9.30.2 ([#211](https://github.com/fbuireu/contribKit/issues/211)) ([815d2e3](https://github.com/fbuireu/contribKit/commit/815d2e3e39d636a28a0f000bf86b3ecf5d12d816))
+
 # [contribkit-app-v1.6.1](https://github.com/fbuireu/contribKit/compare/app-v1.6.0...app-v1.6.1) (2026-12-06)
 
 
