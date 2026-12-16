@@ -1,3 +1,10 @@
+# [contribkit-web-v2.1.3](https://github.com/fbuireu/contribKit/compare/web-v2.1.2...web-v2.1.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* **contribkit-web:** update astro monorepo ([#212](https://github.com/fbuireu/contribKit/issues/212)) ([41281ef](https://github.com/fbuireu/contribKit/commit/41281ef341899c990b24f625e0979656d3a8055c))
+
 # [contribkit-web-v2.1.2](https://github.com/fbuireu/contribKit/compare/web-v2.1.1...web-v2.1.2) (2026-12-06)
 
 
