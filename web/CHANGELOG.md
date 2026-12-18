@@ -1,3 +1,10 @@
+# [contribkit-web-v2.2.0](https://github.com/fbuireu/contribKit/compare/web-v2.1.3...web-v2.2.0) (2026-12-18)
+
+
+### Features
+
+* **contribkit-web:** lay the page out above the on-screen keyboard ([c5c3eb9](https://github.com/fbuireu/contribKit/commit/c5c3eb9d78b04bf984fa52bb93c551cdd6f10790))
+
 # [contribkit-web-v2.1.3](https://github.com/fbuireu/contribKit/compare/web-v2.1.2...web-v2.1.3) (2026-12-16)
 
 
