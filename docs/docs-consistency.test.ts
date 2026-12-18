@@ -2187,7 +2187,8 @@ describe("the web's code keeps the shapes the standards hold it to", () => {
 
 	it("draws under the notch: viewport-fit=cover once, in BaseLayout, and an inset on everything pinned to an edge", () => {
 		const UI = "web/src/ui/";
-		const VIEWPORT_META = /<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" \/>/;
+		const VIEWPORT_META =
+			/<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" \/>/;
 		const markup = walk({ dir: join(REPO, "web/src"), match: (path) => path.endsWith(".astro") });
 		const insets: Record<string, RegExp[]> = {
 			"components/core/header/header.css": [/padding-top: env\(safe-area-inset-top\)/],

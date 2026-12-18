@@ -246,6 +246,10 @@ group is a single tab stop rather than one per swatch or tab.
   pixels, and `cell-tooltip.ts` reads them back as the floor of its 8 px viewport margin. A new element pinned to an
   edge (`position: fixed` or `sticky`, a full-viewport overlay) takes its inset the same way; the docs contract pins
   the meta and each file's inset, and there is exactly one viewport meta, in `BaseLayout`.
+- **The layout makes room for the on-screen keyboard.** The same viewport meta carries
+  `interactive-widget=resizes-content`, which shrinks the layout viewport with the keyboard, so the page, `fixed`
+  elements included, is laid out in the room above the keyboard rather than under it, while the username or the
+  contact form is being typed into.
 - **The consent banner's own stylesheet is imported inside `@layer vendor`, ahead of ours.**
   [`styles/vendor/index.css`](./styles/vendor/index.css) imports `vanilla-cookieconsent`'s CSS with
   `layer(vendor)` and then [`styles/vendor/cookie-consent.css`](./styles/vendor/cookie-consent.css), so a rule there

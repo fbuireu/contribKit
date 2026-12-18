@@ -41,10 +41,12 @@ test.describe("homepage", () => {
 		expect(await page.locator('meta[property="og:title"]').getAttribute("content")).toBe(await page.title());
 	});
 
-	test("opts into drawing under the notch, so the safe-area insets apply", async ({ page }) => {
+	test("opts into drawing under the notch, so the safe-area insets apply, and into a layout that makes room for the keyboard", async ({
+		page,
+	}) => {
 		await expect(page.locator('meta[name="viewport"]')).toHaveAttribute(
 			"content",
-			"width=device-width, initial-scale=1, viewport-fit=cover",
+			"width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content",
 		);
 	});
 
