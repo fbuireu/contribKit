@@ -99,7 +99,7 @@ Both clients use the same layered architecture with a strict inward dependency d
 - **No comments** in hand-written source, doc comments included, bar the tool directives `// @vitest-environment` and `/// <reference>`. The reason for a line goes in the commit message, the pull request, an ADR or [CODING_STANDARDS.md](./CODING_STANDARDS.md) ([ADR 0021](./docs/adr/0021-the-source-carries-no-comments-and-the-documents-carry-the-reasons.md)).
 - `pnpm test:docs` fails on a breach of any of the three.
 - **Edit `shared/`, never `app/assets/`.** The copies are generated, and the docs test fails when they drift.
-- **Conventional commits** (commitlint + lefthook), scoped to a workspace package (`contribkit-web`, `contribkit-app`, `global`) or unscoped. semantic-release owns versioning. Do NOT add a Co-Authored-By / Claude trailer to commits or PRs.
+- **Conventional commits** (commitlint + lefthook), scoped to a workspace package (`contribkit-web`, `contribkit-app`, `global`) or unscoped. semantic-release owns versioning. Commits and pull requests carry the author's name alone: no `Co-Authored-By` or `Claude-Session` trailer, and no "Generated with Claude Code" line in a pull request body, which the squash merge copies into `main`.
 
 ## Maintenance contract
 

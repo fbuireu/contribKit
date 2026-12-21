@@ -215,7 +215,8 @@ commit, so `semantic-release-monorepo` sees it touch the app package, and a `fea
 release. The web deploys the change with its next push but files it in no changelog, because `shared/` is outside
 `web/`. Changes to `docs/` or the root touch neither package, so they release nothing.
 
-Do **not** add a `Co-Authored-By` trailer for an AI assistant to a commit or a pull request.
+Leave AI assistants out of the attribution of a commit or a pull request: no `Co-Authored-By` or `Claude-Session`
+trailer, and no "Generated with Claude Code" line in the description, which the squash merge copies into `main`.
 
 ## The docs are part of the change
 
