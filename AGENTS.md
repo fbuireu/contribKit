@@ -86,7 +86,8 @@ differ by `REVENUECAT_KEY` (sandbox or production) and `TELEMETRY_ENVIRONMENT`
 - Conventional commits, scoped to a workspace package (`contribkit-web`, `contribkit-app`, `global`) or unscoped.
   semantic-release owns versioning, so no version is bumped by hand. Commits and pull requests carry the author's
   name alone: no `Co-Authored-By` or `Claude-Session` trailer, and no "Generated with Claude Code" line in a pull
-  request body, which the squash merge copies into `main`.
+  request body, which the squash merge copies into `main`. commitlint's `no-ai-attribution` rule refuses such a
+  commit message in `commit-msg`; nothing checks a pull request body.
 
 ## Maintenance contract
 
