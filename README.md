@@ -93,7 +93,7 @@ Monorepo with three components sharing design tokens:
 | [`app/`](app)                | Android app with home-screen widgets; iOS not released  | Flutter · Riverpod · RevenueCat · Sentry · PostHog | **[app/README.md](app/README.md)** |
 | [`shared/`](shared)          | Single source of truth for palettes, shapes, usernames  | JSON consumed by both apps                | **[shared/README.md](shared/README.md)** |
 
-Both apps follow the same DDD-ish layered architecture (`domain` → `application` → `infrastructure` / `ui`): the domain is pure, validated value objects guard every boundary, errors are a sealed set of typed `Failure`s matched exhaustively at the boundary (returned as values on the web, thrown and caught in the app). The rules a change is reviewed against are written once, in **[CODING_STANDARDS.md](CODING_STANDARDS.md)**, and each layer has a colocated `AGENTS.md` for whoever works in it.
+Both apps follow the same DDD-ish layered architecture (`domain` → `application` → `infrastructure` / `ui`): the domain is pure, validated value objects guard every boundary, errors are a sealed set of typed `Failure`s matched exhaustively at the boundary (returned as values on the web, thrown and caught in the app). The rules a change is reviewed against are written once, in **[CODING_STANDARDS.md](CODING_STANDARDS.md)**, and most layers have a colocated `AGENTS.md` holding what the code does not show.
 
 Both apps also share one vocabulary: **[GLOSSARY.md](GLOSSARY.md)** is the domain glossary, and **[docs/adr/](docs/adr)** records the decisions behind the architecture.
 

@@ -20,7 +20,7 @@ flowchart RL
     pages --> domain
 ```
 
-The rules the code is reviewed against are in [`CODING_STANDARDS.md`](https://github.com/fbuireu/contribKit/blob/main/CODING_STANDARDS.md); each layer's colocated `AGENTS.md` holds what an implementer working there needs.
+The rules the code is reviewed against are in [`CODING_STANDARDS.md`](https://github.com/fbuireu/contribKit/blob/main/CODING_STANDARDS.md); a layer's colocated `AGENTS.md`, where it has one, holds what an implementer working there cannot learn from the code.
 
 ---
 
@@ -39,16 +39,17 @@ The rules the code is reviewed against are in [`CODING_STANDARDS.md`](https://gi
 ## Where the detail lives
 
 This page is the shape, not the rules. The rules are in
-[`CODING_STANDARDS.md`](https://github.com/fbuireu/contribKit/blob/main/CODING_STANDARDS.md) and each layer's guide
-sits next to its code; the docs-consistency test holds both to the tree, and nothing would check a copy here.
+[`CODING_STANDARDS.md`](https://github.com/fbuireu/contribKit/blob/main/CODING_STANDARDS.md), the rest is the code
+itself, and a layer's guide, where it has one, sits next to its code and holds only what the code does not show; the
+docs-consistency test holds the documents to the tree, and nothing would check a copy here.
 
-| Question                                                         | Guide                                                                                                                                                                                                                                           |
-| ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| What is a value object here, and how does each one fail?         | [`web/src/domain/AGENTS.md`](https://github.com/fbuireu/ContribKit/blob/main/web/src/domain/AGENTS.md) · [`app/lib/domain/AGENTS.md`](https://github.com/fbuireu/ContribKit/blob/main/app/lib/domain/AGENTS.md)                                 |
-| What use cases are there, and what maps a `Failure` to a status? | [`web/src/application/AGENTS.md`](https://github.com/fbuireu/ContribKit/blob/main/web/src/application/AGENTS.md) · [`app/lib/application/AGENTS.md`](https://github.com/fbuireu/ContribKit/blob/main/app/lib/application/AGENTS.md)             |
-| How is GitHub scraped, and how is the SVG drawn?                 | [`web/src/infrastructure/AGENTS.md`](https://github.com/fbuireu/ContribKit/blob/main/web/src/infrastructure/AGENTS.md) · [`app/lib/infrastructure/AGENTS.md`](https://github.com/fbuireu/ContribKit/blob/main/app/lib/infrastructure/AGENTS.md) |
-| What does each error mean to a caller?                           | **[API Reference](API-Reference)** · **[Troubleshooting](Troubleshooting)**                                                                                                                                                                     |
-| Why are the layers this shape at all?                            | [ADR 0003](https://github.com/fbuireu/ContribKit/blob/main/docs/adr/0003-layered-domain-architecture-in-both-clients.md)                                                                                                                        |
+| Question                                                         | Where                                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| What is a value object here, and how does each one fail?         | [`web/src/domain/value-objects`](https://github.com/fbuireu/ContribKit/tree/main/web/src/domain/value-objects) · [`app/lib/domain/value_objects`](https://github.com/fbuireu/ContribKit/tree/main/app/lib/domain/value_objects)                                                                                                                              |
+| What use cases are there, and what maps a `Failure` to a status? | [`web/src/application`](https://github.com/fbuireu/ContribKit/tree/main/web/src/application) · [`app/lib/application`](https://github.com/fbuireu/ContribKit/tree/main/app/lib/application) · [`web/src/application/http/failure-http.ts`](https://github.com/fbuireu/ContribKit/blob/main/web/src/application/http/failure-http.ts)                         |
+| How is GitHub scraped, and how is the SVG drawn?                 | [`web/src/infrastructure/github`](https://github.com/fbuireu/ContribKit/tree/main/web/src/infrastructure/github) · [`app/lib/infrastructure/github`](https://github.com/fbuireu/ContribKit/tree/main/app/lib/infrastructure/github) · [`web/src/infrastructure/rendering`](https://github.com/fbuireu/ContribKit/tree/main/web/src/infrastructure/rendering) |
+| What does each error mean to a caller?                           | **[API Reference](API-Reference)** · **[Troubleshooting](Troubleshooting)**                                                                                                                                                                                                                                                                                  |
+| Why are the layers this shape at all?                            | [ADR 0003](https://github.com/fbuireu/ContribKit/blob/main/docs/adr/0003-layered-domain-architecture-in-both-clients.md)                                                                                                                                                                                                                                     |
 
 Two of those rules shape every layer in both clients: repositories are interfaces in `domain/` that
 `infrastructure/` implements, and failures are a sealed set matched without a wildcard, which the web returns as

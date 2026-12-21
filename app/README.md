@@ -57,17 +57,17 @@
 
 ## Architecture
 
-Same DDD-ish layering as the web. The rules are in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md), and each layer has a colocated `AGENTS.md` for whoever works in it:
+Same DDD-ish layering as the web. The rules are in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md), and most layers have a colocated `AGENTS.md` holding what the code does not show:
 
 | Layer                                                    | Role                                                                  |
 | --------------------------------------------------------- | --------------------------------------------------------------------- |
 | **[domain](lib/domain/AGENTS.md)**                       | Pure Dart business core: entities, value objects, typed `Failure`s    |
-| **[application](lib/application/AGENTS.md)**             | One class per use case, dependencies via constructor                  |
+| **[application](lib/application/)**                      | One class per use case, dependencies via constructor                  |
 | **[infrastructure](lib/infrastructure/AGENTS.md)**       | GitHub client, Hive persistence, export implementations               |
 | **[infrastructure/github/dtos](lib/infrastructure/github/dtos/AGENTS.md)** | JSON DTOs, converted to entities at the boundary    |
 | **[ui](lib/ui/AGENTS.md)**                               | Widgets + Riverpod providers: the only layer that knows Riverpod      |
 | **[ui/di](lib/ui/di/AGENTS.md)**                         | All dependency wiring                                                 |
-| **[ui/theme](lib/ui/theme/AGENTS.md)**                   | Design tokens and semantic colors                                     |
+| **[ui/theme](lib/ui/theme/)**                            | Design tokens and semantic colors                                     |
 
 ---
 

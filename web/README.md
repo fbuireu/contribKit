@@ -102,7 +102,7 @@ ContribKit reads GitHub's **public** contributions page: no API token, no OAuth 
 
 ## Architecture
 
-DDD-ish layers. The rules are in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md), and each layer has a colocated `AGENTS.md` for whoever works in it:
+DDD-ish layers. The rules are in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md), and each layer has a colocated `AGENTS.md` holding what the code does not show:
 
 | Layer                                              | Role                                                            |
 | -------------------------------------------------- | --------------------------------------------------------------- |
@@ -110,7 +110,7 @@ DDD-ish layers. The rules are in [`CODING_STANDARDS.md`](../CODING_STANDARDS.md)
 | **[application](src/application/AGENTS.md)**       | Curried use cases and `Failure` → HTTP mapping                  |
 | **[infrastructure](src/infrastructure/AGENTS.md)** | GitHub scraping, SVG string renderer, email delivery, logging   |
 | **[ui](src/ui/AGENTS.md)**                         | Astro components, client interactivity, styles                  |
-| **[ui/components](src/ui/components/AGENTS.md)**   | Component groups, colocation and error-page rules               |
+| **[ui/components](src/ui/components/AGENTS.md)**   | Astro components, in groups by surface                          |
 | **[pages](src/pages/AGENTS.md)**                   | Routes: the only layer that wires everything together           |
 
 ---

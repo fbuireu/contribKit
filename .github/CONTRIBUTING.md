@@ -4,10 +4,11 @@ Thanks for considering it. ContribKit is a monorepo with two clients over one do
 Cloudflare Workers and a Flutter mobile app, and most of what is unusual about contributing here comes from
 that one fact. Read this before your first pull request; it will save you a rejected commit.
 
-If you want the shape of the codebase, that is [AGENTS.md](../AGENTS.md) and the nested guides it links, and
-[ARCHITECTURE.md](../ARCHITECTURE.md) for the big picture. If you want how code here is written, and what a review
-holds a diff to, that is [CODING_STANDARDS.md](../CODING_STANDARDS.md). If you want the vocabulary, that is
-[GLOSSARY.md](../GLOSSARY.md). If you want the _why_, that is [docs/adr/](../docs/adr/).
+If you want the shape of the codebase, that is [ARCHITECTURE.md](../ARCHITECTURE.md), and the commands and the
+gotchas are [AGENTS.md](../AGENTS.md) and the guide beside the code you are working on, where there is one. If you
+want how code here is written, and what a review holds a diff to, that is
+[CODING_STANDARDS.md](../CODING_STANDARDS.md). If you want the vocabulary, that is [GLOSSARY.md](../GLOSSARY.md). If
+you want the _why_, that is [docs/adr/](../docs/adr/).
 
 ## Code of Conduct
 

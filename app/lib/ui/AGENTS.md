@@ -1,347 +1,108 @@
 # app/lib/ui
 
-Flutter widgets and Riverpod providers. No other layer uses Riverpod or builds a widget; the Sentry adapter in
-`infrastructure/` reads widgets only to mask them. It reaches `application/` and `infrastructure/` only through
-[`di/`](./di/AGENTS.md).
+`shadcn_ui` stays inside `widgets/`, `theme/app_colors.dart` and `main.dart`, which the docs test enforces: when a
+primitive has no `AppXxx` wrapper yet, add one rather than reaching past it.
 
-Widgets read state with `ref.watch` and act through `ref.read`, on a notifier method or, in a sheet, on a use case.
-Two repository providers are read straight from widgets with no use case in front: `usageEventRepositoryProvider` to
-record a Usage Event, and `exportDeliveryProvider` in `ExportSheet`. `shadcn_ui` is confined to `widgets/`,
-[`theme/app_colors.dart`](./theme/app_colors.dart) and [`main.dart`](../main.dart), and the docs test fails on any
-other importer: if a primitive has no `AppXxx` wrapper yet, add one rather than reaching past it.
+- `FailureMessage` gives every kind but `NotFoundFailure` a fixed sentence, because the `message` a
+  `NetworkFailure`, an `ExportFailure` or a `TipFailure` carries is the raw text of whatever was thrown, a request URL
+  with the Username in it among them; it stays in the `Failure` for its `toString()` and never reaches the screen.
+  `ofContact` exists because a `RateLimitedFailure` from `POST /api/contact` is ContribKit's own limit, not GitHub's.
+- `NumberFormat.format` takes a `dynamic`, so a `null` Total Contributions compiles and throws at runtime, and
+  interpolation prints the word `null`; `formatTotalContributions` is what prints `unknown`
+  ([ADR 0019](../../../docs/adr/0019-an-unknown-count-is-null-in-both-clients.md)).
 
-## Layout
+## `ViewerNotifier`
 
-| Directory | Contents |
-|---|---|
-| `di/` | All dependency wiring: the only place in `ui/` that constructs infrastructure objects. `main.dart` builds its own for start-up and the background isolate |
-| `theme/` | [`tokens.dart`](./theme/tokens.dart), `app_colors.dart`, [`app_text_styles.dart`](./theme/app_text_styles.dart), [`background_presets.dart`](./theme/background_presets.dart). And no palette table, see [`theme/`](./theme/AGENTS.md) |
-| `widgets/` | Shared `AppXxx` wrappers over `shadcn_ui` primitives: button, card, switch, text field, tooltip, sheet. **`AppSheet` is not a pass-through**: it decides what a sheet in this app *is*; see below. `AppButton` takes an `AppButtonSize`, not shadcn's, and holds the shadcn size it maps to in a private field, so no vendor type is reachable from a feature file, where the import guard could not see it. [`app_icons.dart`](./widgets/app_icons.dart) re-exports `LucideIcons`, which arrives through `shadcn_ui` and is not a declared dependency of this package. That `show` clause is the whole confinement, and a docs-contract assertion pins it, because the import guard cannot see a re-export |
-| [`features/viewer/`](./features/viewer) | The Viewer screen and `ViewerNotifier`, which owns nearly all app state |
-| [`features/customizer/`](./features/customizer) | Choosing a Palette, a Cell Shape, a Cell Size and a Background Preset: each of them through `SettingPicker` |
-| [`features/export/`](./features/export) | Choosing an `ExportFormat` and the share flow, with its sealed `ExportSheetState`. The format itself is a domain value object, not a private enum per surface |
-| [`features/tip/`](./features/tip) | The Tip Jar, its sealed `TipJarState`, and `TipProductPresentation`: the emoji and label each Tip Product is shown with |
-| [`features/home_screen_widget/`](./features/home_screen_widget) | The Home Screen Widget: its refresh, its payload and the platform write; see below |
-| [`features/contact/`](./features/contact) | The Contact sheet and its sealed `ContactSheetState`. It is the **one** surface in the app that sends something a person typed, and the Privacy sheet's description names it as the exception ([ADR 0030](../../../docs/adr/0030-contact-messages-leave-through-cloudflares-send-email-binding.md)) |
-| [`features/privacy/`](./features/privacy) | The Privacy sheet and `TelemetryConsentNotifier`: the two Telemetry Consent switches and the only caller of `applyConsent` ([ADR 0028](../../../docs/adr/0028-telemetry-consent-is-asked-twice-and-answered-asymmetrically.md)); `main.dart` reads the stored consent before it starts Sentry. It is **not** part of the Customizer, which [`GLOSSARY.md`](../../../GLOSSARY.md) defines as Palette, Cell Shape, Cell Size and Background |
+- `build()` returns synchronously and starts `_loadSettings` in a `Future.microtask`, so the first frame is always the
+  empty state; anything that assumes settings are loaded in `build` is racing.
+- `viewerProvider` auto-disposes, but the running app never disposes it, because `ViewerScreen` never unmounts; a
+  test that drives the notifier through a `ProviderContainer` with no listener disposes it at once.
+- `_loadPalettesOnce` reads `paletteRepositoryProvider`, not `palettesProvider.future`. `palettesProvider`
+  auto-disposes too, and on a cold start its only watcher is a picker inside a sheet nobody has opened, so awaiting
+  its future races a dispose and rejects with `Bad state`, which would block the screen over a good asset.
+- `setPalette` and `setCellShape` refresh the Home Screen Widget, and `setBackgroundPreset` and `setCellSize` do not,
+  on purpose: the Background is a screen-only concern, and the payload carries no size, because Kotlin draws at a
+  fixed 20 px cell.
+- A setting is persisted without an `await`, and a failed write is swallowed on purpose, so a settings-box problem
+  never replaces a loaded grid with an error; the price is a setting that can look saved and be gone on the next
+  launch.
 
-`FailureMessage.of`, in [`failure_message.dart`](./failure_message.dart), is `ui/`'s one exhaustive match over a
-`Failure` and the only place one becomes text; it renders `RateLimitedFailure.resetAt` as *Try again after 14:32* when
-GitHub sent a `Retry-After`. Every other kind but `NotFoundFailure`, which names the Username the person typed, gets a
-fixed sentence: the `message` a `NetworkFailure`, an `ExportFailure` or a `TipFailure` carries is the raw text of
-whatever was thrown, a request URL with the Username in it among them, so it stays in the `Failure` for its
-`toString()` and never reaches the screen. `FailureMessage.ofAny` is the arm for a `catch` that receives an `Object`.
-`FailureMessage.ofContact` is the Contact sheet's: `POST /api/contact` never reaches GitHub, so a `RateLimitedFailure`
-there is ContribKit's own contact limit, and it says *Too many messages sent* with the same *Try again after 14:32*,
-where `of` would blame GitHub; every other kind goes to `ofAny`. It is a separate entry point rather than a field on
-the `Failure`, because the kind is the same and only the caller knows which service refused. All three are unit-tested
-in [`test/ui/failure_message_test.dart`](../../test/ui/failure_message_test.dart).
+## Accessibility and text scale
 
-## `ViewerNotifier` owns the state
+- `ShadButton` does not promote its child's text into its semantics node, and `MergeSemantics` does not reach through
+  it, which is why `AppButton` derives its label from a `Text` child or takes a `semanticLabel`.
+- `ShadSheet` draws its own close button with no label, so `AppSheet` passes a labelled one through `closeIcon:`.
+- `labeledTapTargetGuideline` runs on the Viewer only: on a sheet it flags `ShadSheet`'s modal scrim, a vendor node
+  that carries `dismiss`, and `barrierLabel` does not reach it.
+- The tap-target guidelines measure only nodes that carry a tap action, so a tappable box passes `onTap:` to its
+  `Semantics`. The docs test fails on a sheet under `features/` that `accessibility_test.dart` or
+  `text_scaling_test.dart` does not open.
+- Android's largest non-accessibility text scale is 1.3, its accessibility sizes reach 2.0, and iOS's AX5 is a little
+  over 3, so a layout has to hold at all of them. A `Row` of icon and text lays its `Text` out at full width whatever
+  the style says, so the label in one needs a `Flexible` of its own.
+- A `ProviderScope` pumped again in place keeps its notifier, and new overrides start no load, so the text-scaling
+  test mounts a fresh tree at every step.
 
-Generated by `@riverpod` (`part 'viewer_notifier.g.dart'`) over a `freezed` `ViewerState`. Run
-`dart run build_runner build` after touching either.
+## `AppSheet`
 
-- **`build()` returns synchronously and kicks `_loadSettings` off in a `Future.microtask`.** The first frame is
-  therefore always the empty state; anything assuming settings are loaded in `build` is racing.
-- **`viewerProvider` auto-disposes.** Its watchers are `ViewerScreen`, `_YearPills` and `CustomizerSheet`, and the
-  screen sits under `main.dart`'s `home:` and never unmounts, so the running app has no path to disposal; a test
-  that drives the notifier through a `ProviderContainer` with no listener disposes it immediately. `_stillOurs`
-  pairs the `ref.mounted` check with the generation counter, so the two reasons to drop a late answer are asked
-  together. Deleting the guards one at a time turns only three tests red: `_loadSettings`'s entry, and
-  `fetchContributions`'s `on Failure` arm and its `finally`.
-- **`_loadPalettesOnce` reads `paletteRepositoryProvider`, not `palettesProvider.future`, and invalidates
-  `palettesProvider` afterwards.** `palettesProvider` auto-disposes too, and on a cold start its only watcher is
-  `PalettePicker`, inside a sheet nobody has opened yet, so awaiting its future races a dispose and rejects with
-  `Bad state: The provider palettesProvider was disposed during loading state`, which `_asFailure` would turn into a
-  blocking `UnexpectedFailure` over a perfectly good asset. The invalidate is a no-op at every reachable call site,
-  and stays for a third caller.
-- **Concurrent Palette loads share one future.** `_paletteLoad` holds the in-flight one and is cleared on
-  completion, because `_ErrorState`'s retry button has no disabled state. `retry()` only reloads Palettes when
-  there is none, so the sharing matters exactly on the error screen.
-- **Every setter writes through immediately**: `setPalette`, `setCellShape`, `setCellSize`, `setBackgroundPreset`
-  update the state, persist via `settingsRepositoryProvider`, and (for the **first two**) refresh the Home Screen
-  Widget through `_refreshHomeScreenWidget`. **`setBackgroundPreset` and `setCellSize` deliberately do not**: the
-  Background is a screen-only concern, and the payload carries no size at all. `renderGrid` on the Kotlin side draws
-  at a fixed 20 px cell and derives only how many columns to merge the weeks into, from the widget's measured bounds.
-- **The persistence call is not awaited, and a failed write is swallowed on purpose.** The setters go through
-  `_persist`, which catches `Failure` and returns, and a fetch saves the last Username and Year through `_remember`,
-  which does the same. The UI updates first and the write lands after, so a setting can appear to stick and be gone
-  on the next launch, and a settings-box problem never replaces a loaded grid with "Could not read saved data."
-- **The Viewer reads the day from `clockProvider`, never from `DateTime.now`.** `fetchContributions` computes the
-  Contribution Stats against it, and `effectiveYear(today:)`, the Year pills and the *CURRENT* or *FINAL* label
-  `StatsPanel` is handed `today` for all read the same provider, so a test that overrides it says which Year is
-  under way ([`ui/di/`](./di/AGENTS.md)).
-- **A refresh fetches even when the cache will not clear.** `refreshContributions` catches the `Failure`
-  `InvalidateContributionCache` throws, hands it to `diagnosticsRepositoryProvider` when
-  `DiagnosticReportService.warrants` it, and goes on to `fetchContributions`; the diagnostics repository is read
-  before the `await`, because a disposed notifier's `ref` throws.
-- **A settings failure degrades to defaults, never to an error screen.** `_loadSettings` calls
-  `SettingsRepository.load()` once, which defaults every setting rather than throwing, and still swallows a read that
-  throws (`catch (_) {}`). `HomeScreenWidgetRefresh` reads the same `AppSettings`, so the Home Screen Widget cannot
-  draw a different Cell Shape than the Viewer. **The Palette load is not in that arm**: its failure lands on `ViewerState.paletteFailure`, so a corrupt
-  [`assets/palettes.json`](../../assets/palettes.json) shows an error rather than the empty state that says *you
-  have not searched yet*.
-- **`blockingFailure` is `error ?? (palette == null ? paletteFailure : null)`.** A Palette failure blocks the screen
-  only while there is no Palette to draw with, so it never hides a calendar that can be drawn. `_ErrorState` takes
-  an `onRetry` wired to `ViewerNotifier.retry`, which re-reads the Palettes before refetching.
-- **`fetchContributions` carries a generation counter.** Two year pills tapped in quick succession start two
-  fetches, and a stale response is dropped instead of written, so it can neither clear the spinner of the fetch
-  still running nor leave the grid on a different Year than `state.year`.
-- **`ViewerState.calendar` and `ViewerState.stats` are nulled at the start of every fetch**, so the screen empties
-  before it refills rather than showing the previous calendar under a new Username; the two are written together and
-  are non-null together. `fromCache` rides along on the state, the only signal distinguishing a live read from a
-  stored one.
-- **Palette resolution is `PaletteService.resolve`**, the same call `HomeScreenWidgetRefresh` makes; see
-  [`domain/AGENTS.md`](../domain/AGENTS.md).
+- It sets `draggable: true` and not `expandable: true`, which in `ShadSheet` switches on resize-by-drag with snap
+  points, an interaction this app does not ship and the handle would promise.
+- The height cap is load-bearing: without it a long sheet grows to full height with square corners and no handle.
+  `ShadSheet` already scrolls its content, so a `SingleChildScrollView` inside it gets unbounded height, shrink-wraps
+  and never scrolls.
+- `ShadSheet` cannot be pumped on its own: it reads an animation controller the route supplies and throws a
+  null-check error otherwise, so a sheet test drives the real route.
 
-## Every control announces itself and can be pressed
+## `features/tip/`
 
-Five controls are a `GestureDetector` around a decorated box: the setting swatch, the Export format tile, the Tip
-Product card, the suggestion chip and the year pill. `AppSwitch` and `AppSheet`'s close button carry the same
-`Semantics` shape. `SettingSwatch` takes its `label` as a **required** argument, because a swatch is a colour and has
-no text of its own to fall back on.
-
-**`AppButton` owns its label.** `ShadButton` does not promote its child's text into the button's semantics node,
-and `MergeSemantics` does not reach through it. `AppButton` derives the label from a `Text` child when there is
-one, and takes an explicit `semanticLabel` when there is not: the icon-only header buttons, the refresh control,
-the submit arrow, and every button whose child is a `Row` of icon and text. The theme toggle names the theme it
-*moves to*, not the one it is in, because that is what a person needs to hear before pressing it. `iconOnly: true`
-sizes a ghost button to `Tokens.minTapTarget`: shadcn's measures 40x36 against a 48dp floor, and a ghost button
-paints no background at rest, so nothing moves on screen.
-
-**`ShadSheet` renders its own close button with no label**, so `AppSheet` supplies a labelled one through
-`closeIcon:`, which is the seam shadcn offers for exactly this.
-
-[`accessibility_test.dart`](../../test/ui/accessibility_test.dart) walks the semantics tree and asserts that **no
-button carries an empty label** on the Viewer and every sheet, the Privacy sheet and its two switches included, and
-runs Flutter's own `androidTapTargetGuideline`, `iOSTapTargetGuideline` and `textContrastGuideline` beside it; the
-docs test fails on a sheet under `features/` it does not open. The tap-target guidelines measure only nodes that
-carry a tap action, one more reason every node passes `onTap:`. `labeledTapTargetGuideline` runs on the Viewer
-only: on a sheet it flags `ShadSheet`'s modal scrim, a vendor node that carries `dismiss` and is not a control
-anyone needs announced by name. Setting `barrierLabel` does not reach it.
-
-## Text scales
-
-Android's largest non-accessibility size is 1.3, its accessibility sizes reach 2.0, and iOS's AX5 is a little over
-3. An overflow at any of them cuts part of the interface off on a real device.
-
-`AppButton` wraps its child in a `Flexible` and a `DefaultTextStyle` carrying `maxLines: 1` and
-`TextOverflow.ellipsis`, so a button whose child is a `Text` shrinks rather than overflows. **A `Row` of icon and
-text lays its `Text` out at full width whatever the style says**, so the three buttons whose child is one (Customizer
-and Export on the Viewer, the Export sheet's action) wrap the label in a `Flexible` of their own. The header's title
-is `Expanded` instead of followed by a `Spacer`, so the icon buttons keep their place and the word ellipsises. The
-labels that sit beside something else in a row are `Flexible`: the Total on the calendar card, and the format name
-on an Export tile.
-
-`StatsPanel` lays Total Contributions on a full-width row of its own above the two Streak tiles, under the glossary's
-term (`TOTAL CONTRIBUTIONS`) and with no unit line, because a third of a 320 wide screen holds neither the term nor a
-seven-figure Total at large text. [`stats_panel_test.dart`](../../test/ui/features/viewer/widgets/stats_panel_test.dart)
-pins the row, the term and the figure on one line in Ahem's em-wide glyphs (as wide as JetBrains Mono at about 1.7x
-text), and no overflow at 1.0, 1.3, 2.0 and 3.0 on a 320, a 360 and a 390 wide screen.
-
-[`text_scaling_test.dart`](../../test/ui/text_scaling_test.dart) pumps the Viewer, before a Username and with a
-loaded Contribution Calendar, and every sheet at 1.0, 1.3, 2.0 and 3.0 on a 320 and a 360 wide screen and asserts
-no exception came out, because a `RenderFlex` overflow is one. The loaded Viewer mounts a fresh tree at every step
-and asserts its `ContributionGrid` is on screen: a `ProviderScope` pumped again in place keeps its notifier, and new
-overrides start no load. The `reason` names the scale and the screen, so a failure says which combination broke.
-
-## `AppSheet` decides what a bottom sheet is
-
-Every sheet opens through `AppSheet.showBottom` and renders an `AppSheet`: `AppColors.scrim`, `Tokens.durationSlow`
-with `easeOutCubic` / `easeInCubic`, `draggable: true`, a drag handle, a 90 % height cap, a rounded top with
-`removeBorderRadiusWhenTiny: false`, `colors.card`, a top-only border, no shadow, a leading title, and one content
-padding. A sheet adds no outer padding of its own.
-
-- **`draggable: true` is deliberately not `expandable: true`**: in `ShadSheet` the latter switches on resize-by-drag
-  with snap points, a *different interaction* this app does not ship, and the handle would promise it.
-- **The height cap and the scroll are load-bearing.** Without `constraints`, a Tip Jar with enough Tip Products, or
-  an Export sheet on a short device, grows to full height with square corners and no handle, an opaque page with no
-  way out. `ShadSheet` already scrolls its content, so a `SingleChildScrollView` inside it receives unbounded
-  height, shrink-wraps, and never scrolls.
-- [`app/test/ui/widgets/app_sheet_test.dart`](../../test/ui/widgets/app_sheet_test.dart) pins the handle, `draggable`, a height cap below the screen, the corner
-  rule, the title alignment and the padding. It drives the real route: **`ShadSheet` cannot be pumped on its own**.
-  It reads an animation controller the route supplies and throws a null-check error otherwise.
-
-## `features/customizer/`
-
-Each of the four pickers supplies `SettingPicker<T>` only its label, its options and an `optionBuilder`.
-`SettingChoiceButton` is the selected/outline `AppButton` pair, `SettingSwatch` the bordered, animated container.
-**`scrollable` is the one real difference**: the Palette run scrolls horizontally because there are many Palettes;
-everything else wraps.
-
-## `features/tip/`: a sealed state, and a store id that is a contract
-
-`TipJarState` and `TipPhase` in [`tip_jar_state.dart`](./features/tip/tip_jar_state.dart) are the sheet's whole
-state: `TipJarLoading` / `TipJarUnavailable` / `TipJarReady(tipProducts, phase)` and `TipIdle` / `TipInFlight` /
-`TipCompleted` / `TipCancelled` / `TipFailed`. `beginning` returns `null` rather than re-entering, so the
-re-entrancy guard is a property of the type. [`test/ui/features/tip/tip_jar_state_test.dart`](../../test/ui/features/tip/tip_jar_state_test.dart) covers every transition.
-
-**An empty Tip Product list is `TipJarUnavailable`, not an empty `TipJarReady`**, and `TipJarReady.of` decides.
-`getTipProducts` returns `[]` whenever `offerings.current` is null (which is the *normal* path for any build without a
-`REVENUECAT_KEY`), and an empty `TipJarReady` would render no tiles, no message and a "Maybe later" button.
-
-**`TipCancelled` is a state because cancelling is not failing**
-([ADR 0009](../../../docs/adr/0009-tips-are-unconditional-and-unlock-nothing.md)): the SDK reports a cancel as a
-`PlatformException`, and the repository turns it into `TipOutcome.cancelled` through `store_error.dart`, so the
-sheet never shows a cancel as an error.
-
-**The store id is a contract.** `TipProductPresentation.of` picks a Tip Product's emoji and label by testing whether
-its **store identifier contains** a known fragment (`coffee`, `croissant`, `lunch`) and falls back to 🎁 / "Tip" for
-anything else. That is a contract with Play and App Store SKUs, and the fallback means **renaming a SKU degrades
-silently** rather than failing: the Tip Jar keeps working and quietly shows a generic tile. `TipProduct.title`
-comes from the store and **nothing renders it**; the label above wins.
-
-## `features/contact/`: the one thing you type that leaves
-
-[`contact_sheet.dart`](./features/contact/contact_sheet.dart) is an `AppSheet` with three `AppTextField`s and a
-sealed [`ContactSheetState`](./features/contact/contact_sheet_state.dart) (idle / sending / sent / failed);
-`isSending`, read from the state rather than from a flag of its own, is what refuses a second tap. The message
-under the fields is `ContactMessage`'s `ArgumentError.message`, rendered by `_inputError` the way the Viewer renders a
-bad `Username`; a failed *send* goes through `FailureMessage.ofContact`, so the 429 the contact endpoint answers
-reads as the contact limit and not as GitHub's.
-
-**The entry point is a ghost icon button in the Viewer header**, `LucideIcons.mail`, labelled `Contact`,
-recording `UsageEvent.contactOpened`, and `_send` records `UsageEvent.contactMessageSent` with a `ContactOutcome`
-of `sent` or `failed`.
-
-**The Privacy sheet's description names the Contact sheet as the one thing you type that leaves the device, and
-only when you send.** A sentence in that sheet is a privacy claim; the published policy carries the long version.
+- `getTipProducts` returns `[]` whenever `offerings.current` is null, which is the normal path for any build without
+  a `REVENUECAT_KEY`, so an empty list is `TipJarUnavailable`, never an empty `TipJarReady`.
+- A Tip Product's emoji and label come from whether its store id contains `coffee`, `croissant` or `lunch`, a
+  contract with the Play and App Store SKUs: renaming a SKU degrades silently to the generic tile. `TipProduct.title`,
+  which the store supplies, is rendered nowhere.
 
 ## `features/home_screen_widget/`
 
-Three modules, and the split is deliberate. `HomeScreenWidgetRefresh` owns the **sequence**: stored Username, stored
-Year, resolved Palette, fetched Contribution Calendar, stored Cell Shape, then the write. `HomeScreenWidgetPayload`
-owns the **format**. `HomeScreenWidgetService` owns the **platform call**.
-
-**`HomeScreenWidgetRefresh` is the background isolate's refresh, and the Viewer does not go through it.**
-`callbackDispatcher` in `app/lib/main.dart` constructs it and calls it; `ViewerNotifier` writes through
-`HomeScreenWidgetService.update` from its own state, after a fetch and after a Palette or Cell Shape change. The two
-paths agree because they share `AppSettings`' defaults, `PaletteService.resolve`, `StreakService.currentFor` and
-`HomeScreenWidgetService.update`. It takes its three repositories through the constructor and the writer as a
-parameter defaulting to `HomeScreenWidgetService.update`, so the whole refresh is testable off-device:
-[`test/ui/features/home_screen_widget/home_screen_widget_refresh_test.dart`](../../test/ui/features/home_screen_widget/home_screen_widget_refresh_test.dart) drives it with fakes
-and asserts what reaches the writer.
-
-`HomeScreenWidgetService.update` is a static writer over `home_widget`'s shared store. **What it writes is a contract
-with native Android code that Dart cannot typecheck**, so the contract is declared rather than implied:
-[`home_screen_widget_payload.dart`](./features/home_screen_widget/home_screen_widget_payload.dart) holds the keys in `HomeScreenWidgetKey` and builds the values in
-`HomeScreenWidgetPayload`, which is pure and therefore testable without a device. The service builds the payload,
-then writes it; only the platform calls sit inside the `catch (_) {}`.
-
-The format, spelled out because both sides encode it positionally:
+The payload is a contract with Kotlin that Dart cannot typecheck, and Kotlin reads it positionally:
 
 | Key | Value |
 | --- | --- |
-| `widget_levels` | one digit per day, week-major over the whole grid, each digit a `ContributionLevel.index` |
-| `widget_colors` | the Palette's five colours as ARGB ints, comma-joined, ordered by `ContributionLevel.values` |
-| `widget_weeks` | `calendar.weeks.length`, which the Kotlin side lays the grid out with |
-| `widget_shape` | the `CellShape` enum **name**, matched as a string in Kotlin |
+| `widget_levels` | one digit per day, week-major over the whole grid, each a `ContributionLevel.index` |
+| `widget_colors` | the Palette's five colours as ARGB ints, comma-joined, in `ContributionLevel.values` order |
+| `widget_weeks` | `calendar.weeks.length`, which Kotlin lays the grid out with |
+| `widget_shape` | the `CellShape` name, matched as a string in Kotlin |
 | `widget_username` · `widget_streak` | as written |
-| `widget_total_contributions` | **the finished sentence**, not a number: `"1,234 contributions this year"`, or `"contributions unknown"` |
+| `widget_total_contributions` | the finished sentence, not a number |
 
-**The seven keys are written separately, and the pairing that matters is guarded rather than impossible.**
-`HomeScreenWidgetService.update` issues seven independent `saveWidgetData` calls and then broadcasts, so a refresh
-triggered by the system or the periodic task can land between them and pair a fresh key with a stale one. The one
-pairing that would matter is `widget_weeks` against `widget_levels`, where Kotlin's `idx = w * 7 + r` indexes the
-level string. A Year takes 53 weeks or 54
-([ADR 0023](../../../docs/adr/0023-the-app-grid-covers-the-year-in-53-or-54-weeks.md)), so crossing into or out of a
-54-week Year a torn pair can genuinely disagree. What keeps that harmless is the Kotlin side: `renderGrid` takes its
-column count from `widget_weeks` and bounds every lookup with `idx < levels.length`, so an overlong week count
-paints the overflow as level 0 for one frame and the next broadcast repairs it.
-[`home_screen_widget_payload_test.dart`](../../test/ui/features/home_screen_widget/home_screen_widget_payload_test.dart) pins that `levels.length` is always
-`weeks * 7` **within one payload**, which is what makes the guard sufficient.
-
-The other interleaving is cosmetic and self-heals the same way: new levels painted with the previous Palette's
-colours for one frame. Do not add an eighth key without asking how it behaves against a stale neighbour.
-
-**No key carries a date or an instant.** `widget_streak` is the integer `StreakService` computes in Dart from `today`,
-and the Kotlin side reads digits, integers and strings, so it does no calendar or zone arithmetic: a key that carried
-a day would have to say which zone it is in.
-
-**Never send a `null` across this seam.** `home_widget` deletes the key when the value is null, and the Kotlin side
-cannot tell a deleted key from one that was never written, so an unknown Total Contributions would arrive as no
-value at all, indistinguishable from a Total never sent, which defeats
-[ADR 0019](../../../docs/adr/0019-an-unknown-count-is-null-in-both-clients.md) at the one seam this module exists
-to declare. The total crosses as a finished sentence, which also puts its wording in the same place as the
-on-screen one instead of duplicating a format string in Kotlin.
-
-**The Kotlin sources carry no comments, so their reasons are here**
-([ADR 0021](../../../docs/adr/0021-the-source-carries-no-comments-and-the-documents-carry-the-reasons.md)).
-`ContribKitWidgetProvider` reads the total with `totalContributions as? String` rather than as a plain string
-because an older install stored an `Int` under that key, and the cast is what makes such an install render nothing
-instead of crashing. It holds the rendered bitmap in a local and recycles it **after** `updateAppWidget` returns,
-because `RemoteViews` parcels the bitmap during that call and recycling first throws `IllegalStateException`.
-And `renderGrid` does not draw one column per Contribution Week: it merges the weeks into as many columns as fit
-the widget's real width at its fixed 20 px cell, taking the **maximum** Contribution Level of each group, so the
-whole Year stays visible on a small widget without distortion. That merge is why the column count is derived from
-`widget_weeks` rather than assumed.
-
-**The grid image is described to a screen reader in the provider**, because a bitmap says nothing to TalkBack and the
-grid is most of the Home Screen Widget. `ContribKitWidgetProvider` sets `contentDescription` on `widget_image` with
-`RemoteViews.setContentDescription` when it draws the bitmap, from the Username and the finished total sentence it
-already reads (`Contribution calendar for <username>: <total>`), through the three `widget_calendar_description*`
-strings in `res/values/strings.xml`. The total sentence is spoken as it is written, so the description needs no
-plural form and no second format string. The layout carries the bare `Contribution calendar` as its default; the
-image is `gone` until the first bitmap, so the empty state shows only the placeholder text. `dart_kotlin_seam_test.dart`
-pins the layout default, the placeholders and the `setContentDescription` call.
-
-**Reordering `ContributionLevel` silently recolours every Home Screen Widget**, because both payloads are indexed by
-position and Kotlin reads them positionally. It also changes what every cached calendar means. A test in
-`test/ui/features/home_screen_widget/` pins the enum order for exactly that reason; without it the first symptom is a person's
-home screen in the wrong colours.
-
-**Four things cross that seam as bare strings, and [`dart_kotlin_seam_test.dart`](../../test/ui/features/home_screen_widget/dart_kotlin_seam_test.dart) reads the Kotlin and the
-manifest to check them.** None of them is a compile error on either side, and every one of them fails the same way:
-the Home Screen Widget keeps rendering, showing its layout defaults, forever.
-
-| Spelled in Dart | Spelled again in | Caught by |
-| --- | --- | --- |
-| the seven `HomeScreenWidgetKey` constants | both `*WidgetProvider.kt` files, as string literals | keys read and keys written must be the same set, in both directions |
-| `_qualifiedMedium` / `_qualifiedSmall` in `HomeScreenWidgetService` | `AndroidManifest.xml`'s `<receiver android:name>`, plus the Gradle `applicationId` | the qualified names must resolve to declared receivers |
-| every `CellShape` name | `drawCell`'s `when (shape)` | every name but `rounded` must have its own arm: the `when` ends in `else -> rounded`, so a sixth Cell Shape draws rounded rects and nothing complains |
-| `unknownTotalContributionsText`, the word for a figure nobody could compute | `widget_unknown_figure` in `res/values/strings.xml`, the default text of both Streak views and both providers' fallback for a Streak no payload has carried | the Android word must be the Dart one, and neither size may print a `0` before the first payload lands ([ADR 0019](../../../docs/adr/0019-an-unknown-count-is-null-in-both-clients.md)) |
-
-**Both providers open the store through `HomeWidgetPlugin.getData(context)`**, never
-`getSharedPreferences("HomeWidgetPreferences", ...)`: that file name is `internal` to `home_widget`, so nothing on
-either side would notice the plugin renaming it, and the test asserts the literal does not come back. Renaming a
-Kotlin class is a valid refactor the IDE will do for you, and it updates the manifest; it does not update a Dart
-string, which is why the seam needs a test.
-
-**The `catch (_) {}` around the `home_widget` calls stays**: on iOS there is no widget extension, so `home_widget`
-raises a `MissingPluginException` on every call, and a failure to update an Android-only surface must not surface as
-an error in the Viewer. The renames above are caught by the seam test before the app is built, not by the catch.
-
-## Gotchas
-
-- **A colour `AppColors` declares but the theme never receives renders as two different colours.** `shadcn_ui`
-  primitives paint from the scheme and widgets from `AppColors`, so `main.dart` feeds every `AppColors` field into
-  both schemes. A field added without that wiring renders as two colours, and nothing guards it.
-- **The background isolate reaches this layer, but not the notifier.** `callbackDispatcher` in `app/lib/main.dart`
-  constructs `HomeScreenWidgetRefresh` with hand-built repositories and calls it, so **a Home Screen Widget refresh
-  happens with no notifier, no providers and no `_loadSettings`**: none of the state writes, the error handling,
-  `saveLastUsername` / `saveLastYear`, Cell Size or Background Preset that `ViewerNotifier` does around the shared
-  calls. Behaviour the Home Screen Widget depends on belongs in `HomeScreenWidgetRefresh` or below it.
-- **The isolate tells WorkManager to retry the world's failures and reports only the code's.** `callbackDispatcher`
-  asks `DiagnosticReportService.warrants`: a `false` maps to `Result.retry()` and its backoff and is reported to
-  nobody; every other `Failure`, and any error that is not one, is reported and answered with `true`, because
-  retrying a `ParseFailure` re-files the same report at growing intervals and fixes nothing. The task is registered
-  with a connected-network constraint under `ExistingPeriodicWorkPolicy.update`, so an install that registered it
-  without one picks the constraint up rather than keeping the old spec, which is what `keep` does.
-- **Every widget that shows Contribution Data and is not a `Text` or an `Image` is listed in
-  [`contribution_data_widgets.dart`](./contribution_data_widgets.dart).** That set is what the Sentry adapter masks
-  whole in a replay, and today it holds `ContributionGrid`, because `ContributionCell` paints with `CustomPaint`
-  and `DecoratedBox`, which the SDK's text and image defaults do not cover. A second renderer of Cells goes in the
-  set in the same commit, or it is visible in every replay. `SentryMask` in a feature widget is the wrong fix: it
-  puts the vendor in this layer and has to be remembered at every call site
-  ([ADR 0029](../../../docs/adr/0029-diagnostic-reports-carry-a-masked-session-replay.md)).
-- **A throw before `runApp` leaves the splash up forever.** `FlutterNativeSplash.preserve` runs first and `remove()`
-  runs in `ViewerScreen.initState`, which is why every optional step in `main()` goes through `_bestEffort` and the
-  consent read carries its own `try`.
-- **The export button says what it does, and that it happened.** It reads `Copy MD` / `Share PNG` by format, and
-  after a copy it flips to `Copied!` with a check for `Tokens.durationCopiedFeedback`, because a clipboard write
-  changes nothing else on screen. That is the `ExportCopied` state, and the next Export leaves it for `ExportInFlight`,
-  so the sheet never says it copied while another Export runs.
-- **`NumberFormat.format` takes a `dynamic`**, so handing it a `null` Total Contributions compiles and throws at
-  runtime, and interpolation prints the word `null`: `formatTotalContributions` is what prints `unknown`
-  ([ADR 0019](../../../docs/adr/0019-an-unknown-count-is-null-in-both-clients.md)).
+- Reordering `ContributionLevel` therefore recolours every Home Screen Widget as well as every cached calendar; a test
+  pins the order.
+- The seven keys are written by separate calls before one broadcast, so a refresh can pair a fresh key with a stale
+  one. `widget_weeks` against `widget_levels` is the pairing that matters, and a Year of 53 or 54 weeks
+  ([ADR 0023](../../../docs/adr/0023-the-app-grid-covers-the-year-in-53-or-54-weeks.md)) makes a torn pair possible;
+  it stays harmless because `renderGrid` bounds every lookup with `idx < levels.length` and the next broadcast repairs
+  it. Ask how an eighth key behaves against a stale neighbour before adding it.
+- No key carries a date, so Kotlin does no calendar or zone arithmetic.
+- Never send a `null` across: `home_widget` deletes the key, and Kotlin cannot tell a deleted key from one never
+  written, so an unknown total would arrive as no value at all
+  ([ADR 0019](../../../docs/adr/0019-an-unknown-count-is-null-in-both-clients.md)). That is why the total crosses as
+  a finished sentence, which also keeps its wording beside the on-screen one.
+- The Kotlin carries no comments, so its reasons are here
+  ([ADR 0021](../../../docs/adr/0021-the-source-carries-no-comments-and-the-documents-carry-the-reasons.md)).
+  `ContribKitWidgetProvider` reads the total with `as? String` because an older install stored an `Int` under that
+  key. It recycles the bitmap only after `updateAppWidget` returns, because `RemoteViews` parcels it during that call.
+  `renderGrid` merges the weeks into as many columns as fit the widget's width at a fixed 20 px cell, each the
+  maximum level of its group, which is why the column count comes from `widget_weeks`. It sets the image's
+  `contentDescription` from the Username and the total sentence, because a bitmap says nothing to TalkBack.
+- Four things cross the seam as bare strings, and
+  [`dart_kotlin_seam_test.dart`](../../test/ui/features/home_screen_widget/dart_kotlin_seam_test.dart) reads the
+  Kotlin and the manifest to check them, because a mismatch is a compile error on neither side and the widget just
+  shows its layout defaults for good: the seven `HomeScreenWidgetKey` constants against both `*WidgetProvider.kt`
+  files; `_qualifiedMedium` and `_qualifiedSmall` against the manifest's receivers and the Gradle `applicationId`;
+  every `CellShape` name against `drawCell`'s `when (shape)`, whose `else -> rounded` draws a new shape as rounded;
+  and `unknownTotalContributionsText` against `widget_unknown_figure` in `res/values/strings.xml`. Renaming a Kotlin
+  class in the IDE updates the manifest and never the Dart string.
+- Both providers open the store through `HomeWidgetPlugin.getData(context)`, never
+  `getSharedPreferences("HomeWidgetPreferences", ...)`, a file name `internal` to `home_widget` that the plugin could
+  rename without either side noticing.
+- The `catch (_) {}` around the `home_widget` calls stays: on iOS there is no widget extension, so every call raises
+  a `MissingPluginException`, and failing to update an Android-only surface must not reach the Viewer as an error.

@@ -166,12 +166,6 @@ const wikiPages = (): Set<string> =>
 			.map((name) => name.slice(0, -3)),
 	);
 
-const directoriesIn = (dir: string): string[] =>
-	readdirSync(join(REPO, dir), { withFileTypes: true })
-		.filter((entry) => entry.isDirectory())
-		.map((entry) => entry.name)
-		.sort();
-
 const json = <T>(path: string): T => JSON.parse(read(join(REPO, path))) as T;
 
 const ADR_DIR = join(REPO, "docs/adr");
@@ -507,21 +501,6 @@ describe("layer documentation", () => {
 			.sort();
 
 	const LAYER_ROOTS = ["web/src", "app/lib"];
-
-	it("gives every layer under web/src and app/lib its own guide", () => {
-		const guides = LAYER_ROOTS.flatMap((root) => directoriesIn(root).map((layer) => `${root}/${layer}/AGENTS.md`));
-
-		expect(emptyRoots({ paths: guides, roots: LAYER_ROOTS })).toEqual([]);
-		expect(guides.filter((path) => !existsSync(join(REPO, path)))).toEqual([]);
-	});
-
-	it("lists every guide that exists in the root guide's table", () => {
-		const guide = read(join(REPO, "AGENTS.md"));
-		const guides = layerGuides();
-
-		expect(emptyRoots({ paths: guides, roots: LAYER_ROOTS })).toEqual([]);
-		expect(guides.filter((path) => !guide.includes(path))).toEqual([]);
-	});
 
 	it("lists every guide that exists in the ARCHITECTURE.md document map", () => {
 		const index = read(join(REPO, ADR_INDEX));
@@ -1844,7 +1823,10 @@ describe("the app layers only import inwards", () => {
 			.sort();
 
 		expect(emptyRoots({ paths: files.map(relative), roots: ["app/lib/domain", "app/lib/application"] })).toEqual([]);
-		expect(offenders, "app/lib/domain/AGENTS.md promises zero external dependencies").toEqual([]);
+		expect(
+			offenders,
+			"CODING_STANDARDS.md keeps the app's pure core free of Flutter, Riverpod and the platform",
+		).toEqual([]);
 	});
 
 	const DART_DIRECTIVE = /^\s*(?:import|export|part)\s+'([^']+)'/gm;

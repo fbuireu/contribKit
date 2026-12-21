@@ -4,7 +4,7 @@ Date: 2026-08-01
 
 ## Status
 
-Accepted.
+Accepted. Amended 2026-12-21: the contract no longer requires a guide in every layer ([ADR 0003](./0003-layered-domain-architecture-in-both-clients.md)), so the pages guide stays because it has gotchas to state, and the decision here is unchanged: a guide under `web/src/pages` is still a route until the middleware refuses it.
 
 ## Context
 

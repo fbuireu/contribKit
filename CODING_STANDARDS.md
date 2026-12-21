@@ -1,7 +1,7 @@
 # Coding standards
 
 What a review checks a diff against. The words are the ones [GLOSSARY.md](./GLOSSARY.md) defines, the reasons are in
-[docs/adr/](./docs/adr/), and what an implementer needs while working is in the `AGENTS.md` guides.
+[docs/adr/](./docs/adr/), and what an implementer needs that the code does not show is in the `AGENTS.md` guides.
 
 **hard** marks a rule whose breach is a defect: report it with the rule. **judgement** marks a call the reviewer
 weighs against the diff: report it as a question. A rule here outranks the smell baseline; where it endorses
@@ -601,9 +601,10 @@ No rule below restates these, and a diff that breaks one fails CI:
 - `G2` **hard**: State a rule once: a rule about how code is written here, a coupling or a gotcha in the guide of the
   folder it bites, a decision in an ADR; a wiki page says where the rule lives, because `docs/wiki/` is published and
   nothing checks a copy.
-- `G3` **hard**: Write a guide in the present tense, holding what an implementer needs while working; the reason for a
-  line goes in the commit message, the pull request, an ADR or a rule here, and history ("used to", "was", "until …")
-  stays in git, because a guide is loaded into every session that works in its folder
+- `G3` **hard**: Write a guide in the present tense, holding only what an implementer needs and the code does not show:
+  a coupling, an invariant, a gotcha, never a layout or a list a reader gets from the tree; the reason for a line goes
+  in the commit message, the pull request, an ADR or a rule here, and history ("used to", "was", "until …") stays in
+  git, because a guide is loaded into every session that works in its folder
   ([ADR 0021](./docs/adr/0021-the-source-carries-no-comments-and-the-documents-carry-the-reasons.md)).
 - `G4` **judgement**: Propose an ADR only for a decision that is hard to reverse, surprising without context and the
   result of a real trade-off, and link it from where it bites.

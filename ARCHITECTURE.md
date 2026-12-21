@@ -121,8 +121,8 @@ Three rules govern the diagram in both languages:
   and the two clients carry that set differently. See §4.
 
 The codebase-wide rules those boundaries sit inside are stated once, in
-[CODING_STANDARDS.md](./CODING_STANDARDS.md); what an implementer needs inside a layer is that layer's own
-`AGENTS.md`, linked in [§7](#7-where-things-live).
+[CODING_STANDARDS.md](./CODING_STANDARDS.md); what an implementer needs inside a layer that the code does not show
+is that layer's `AGENTS.md`, where it has one, linked in [§7](#7-where-things-live).
 
 ## 3. A request, end to end
 
@@ -320,9 +320,10 @@ secrets; the full mapping is in the [README](./README.md#monorepo-development).
 ## 7. Where things live
 
 Four kinds of document. [GLOSSARY.md](./GLOSSARY.md) is the domain glossary: what the words **mean**.
-[CODING_STANDARDS.md](./CODING_STANDARDS.md) is the **rules** a change is reviewed against. The `AGENTS.md` files
-(one at the root, one per layer) are the **map**: commands, couplings and gotchas, and they load automatically when an
-agent opens a file in that folder. [docs/adr/](./docs/adr/) is **why**:
+[CODING_STANDARDS.md](./CODING_STANDARDS.md) is the **rules** a change is reviewed against. The `AGENTS.md` files (one
+at the root, and one in each folder that has something the code does not show) are the **map**: commands, couplings
+and gotchas, and they load automatically when an agent opens a file in that folder. [docs/adr/](./docs/adr/) is
+**why**:
 
 | ADR | Decision |
 | --- | --- |
@@ -365,25 +366,25 @@ and it needs a link from somewhere other than this index: an ADR only the index 
 
 | Document | Covers |
 | --- | --- |
-| [AGENTS.md](./AGENTS.md) | Commands, structure, the maintenance contract and the gotchas; loaded into every agent session |
+| [AGENTS.md](./AGENTS.md) | Commands, the maintenance contract and the gotchas; loaded into every agent session |
 | [CODING_STANDARDS.md](./CODING_STANDARDS.md) | The rules a change is reviewed against, each hard or judgement, and which of them the tooling enforces |
 | [GLOSSARY.md](./GLOSSARY.md) | The domain glossary both clients obey, and the words to avoid |
 | [CONTRIBUTING.md](./.github/CONTRIBUTING.md) | Setup, the checks, commit rules, how a change gets released |
-| [web/src/domain/AGENTS.md](./web/src/domain/AGENTS.md) | Value objects, failures, services |
-| [web/src/application/AGENTS.md](./web/src/application/AGENTS.md) | Curried use cases, `Failure` → HTTP mapping |
-| [web/src/infrastructure/AGENTS.md](./web/src/infrastructure/AGENTS.md) | GitHub scraping, the SVG renderer, logging |
-| [web/src/ui/AGENTS.md](./web/src/ui/AGENTS.md) · [components/](./web/src/ui/components/AGENTS.md) | Component groups and colocation |
-| [web/src/pages/AGENTS.md](./web/src/pages/AGENTS.md) | Routes and the composition root |
-| [app/lib/domain/AGENTS.md](./app/lib/domain/AGENTS.md) | Pure Dart core, entities, value objects |
-| [app/lib/application/AGENTS.md](./app/lib/application/AGENTS.md) | One class per use case |
-| [app/lib/infrastructure/AGENTS.md](./app/lib/infrastructure/AGENTS.md) · [github/dtos/](./app/lib/infrastructure/github/dtos/AGENTS.md) | Clients, persistence, export, DTOs |
-| [app/lib/ui/AGENTS.md](./app/lib/ui/AGENTS.md) · [di/](./app/lib/ui/di/AGENTS.md) · [theme/](./app/lib/ui/theme/AGENTS.md) | Widgets, providers, wiring, tokens |
+| [web/src/domain/AGENTS.md](./web/src/domain/AGENTS.md) | The twins with the app, the divergences, dates and geometry gotchas |
+| [web/src/application/AGENTS.md](./web/src/application/AGENTS.md) | Error logging and the `Failure` → HTTP gotchas |
+| [web/src/infrastructure/AGENTS.md](./web/src/infrastructure/AGENTS.md) | GitHub scraping, email, logging |
+| [web/src/ui/AGENTS.md](./web/src/ui/AGENTS.md) · [components/](./web/src/ui/components/AGENTS.md) | Styles, the client controller, the server and client renderers |
+| [web/src/pages/AGENTS.md](./web/src/pages/AGENTS.md) | Routes, caching and the middleware |
+| [app/lib/domain/AGENTS.md](./app/lib/domain/AGENTS.md) | The twins with the web, the divergences, value-object gotchas |
+| [app/lib/infrastructure/AGENTS.md](./app/lib/infrastructure/AGENTS.md) · [github/dtos/](./app/lib/infrastructure/github/dtos/AGENTS.md) | The scraper's divergences from the web's, persistence, telemetry, tips, DTOs |
+| [app/lib/ui/AGENTS.md](./app/lib/ui/AGENTS.md) · [di/](./app/lib/ui/di/AGENTS.md) | The Viewer's state, accessibility, the Home Screen Widget seam, wiring |
 | [docs/plans/](./docs/plans/) | Work deferred on purpose, kept because the decision to defer is the record |
 | [docs/wiki/](./docs/wiki/) | The published GitHub wiki: user-facing, synced by `sync-wiki.yml` |
 
-One guide per layer, and one level deeper only where a directory has couplings and gotchas of its own
-(`ui/components/`, `ui/di/`, `ui/theme/`, `github/dtos/`). A guide in a subdirectory only reaches the agent once it
-opens a file in that exact folder, so a deeper split costs reach.
+A folder gets a guide only when it has couplings and gotchas the code does not show, so `app/lib/application/`
+has none, and one level deeper only where a directory has its own (`ui/components/`, `ui/di/`, `github/dtos/`). A
+guide in a subdirectory only reaches the agent once it opens a file in that exact folder, so a deeper split costs
+reach.
 
 ## 8. Extending it
 
