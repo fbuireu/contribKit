@@ -24,7 +24,7 @@ dependencies:
   share_plus: 13.3.1
 
   home_widget: 0.9.4
-  workmanager: 0.10.10
+  workmanager: 0.10.11
 
   shadcn_ui: 0.56.3
   flutter_animate: 4.5.2
